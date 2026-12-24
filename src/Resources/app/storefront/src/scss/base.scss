@@ -540,3 +540,9 @@ body:has(.yws-start) .container-main { max-width: none; padding: 0; }
 }
 // „Neu“ (neu eingestellt) neben „Gebraucht“ verwirrt; die Überschrift sagt es schon
 .yws-neu .badge-new, .yws-neu .badge-topseller { display: none; }
+
+// Flaggen der Sprachwahl: das Sprachpaket baut eine feste Domain in die Stildatei ein; unter jedem
+// anderen Namen fehlen sie dann. Relativ zur Stildatei (/theme/<…>/css/) stimmen sie überall.
+@each $land in de, gb, es {
+    body .language-flag.country-#{$land} { background-image: url('../../../bundles/swaglanguagepack/static/flags/#{$land}.svg'); }
+}

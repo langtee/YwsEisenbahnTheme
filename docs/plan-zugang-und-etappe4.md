@@ -1,6 +1,6 @@
 # Plan: Zugang für den Besitzer und Etappe 4 (Startseite)
 
-Stand 24.12.2026. Nur geplant, nichts eingerichtet.
+Stand 24.12.2026. Der Zugang ist inzwischen eingerichtet, siehe den Nachtrag am Ende.
 
 ## 1. Zugang zum Test-Shop von zu Hause
 
@@ -98,3 +98,29 @@ Belege holt man nur über den Shop selbst: Kundenkonto, Link zur Bestellung mit 
 
 **Nicht geprüft:** Der Live-Server (mStudio) kann weitere Dateien im öffentlichen Ordner haben;
 die VM ist nur eine Kopie. Das gehört vor dem Live-Gang dort einmal angesehen.
+
+## Nachtrag 24.12.2026: Zugang ist eingerichtet (nur Test-VM)
+
+**Eingerichtet:** In `.ddev/traefik/config/swmig.yaml` die Router `swmig-shop-test-lesen` (GET/HEAD mit
+Sperrliste) und `swmig-shop-test-korb` (POST nur Legen, Menge ändern, Entfernen) samt Middleware
+`swmig-shop-test-https`; eine https-Domain (nur Deutsch) in `sales_channel_domain`; `ddev restart`.
+Sicherung davor: `.ddev/traefik/swmig.yaml.vor-shoptest-20261224`, Snapshot `yws-vor-shoptest-20261224`.
+
+**Geprüft:** `node dev/tunnel-pruefung.mjs <name> <Ordner>`; 117 Aufrufe auf gesperrte Wege, alle 404 bis
+auf `POST //checkout/line-item/add` (derselbe erlaubte Warenkorb-Weg, mit doppeltem Schrägstrich).
+
+**Nicht freigegeben, nur gemeldet:** `/checkout/language` (Sprachwahl), `/checkout/configure` (Versandart
+im seitlichen Warenkorb), `/checkout/promotion/add` (Gutschein). Das Cookie-Banner braucht keinen POST.
+Englisch und Spanisch haben unter diesem Namen keine eigene Domain.
+
+### Rückbau
+
+1. Sofort abschalten (Olgi): Public Hostname im Tunnel löschen.
+2. Auf der VM: Snapshot, dann in `swmig.yaml` die Blöcke `swmig-shop-test-lesen`, `swmig-shop-test-korb`
+   und `swmig-shop-test-https` entfernen (nicht die alte Sicherung zurückkopieren, falls seither
+   anderes geändert wurde), `ddev restart`.
+3. Domain-Zeile löschen:
+   `delete from sales_channel_domain where url like 'https://shop-test.%';`
+4. `ddev exec bin/console cache:clear`, dann prüfen: Aufruf mit diesem Host-Header gibt 404,
+   `lager-test` und `eisenbahn.swmig.lan` wie vorher.
+5. Olgi: Access-Anwendung und DNS-Eintrag löschen.

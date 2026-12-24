@@ -12,7 +12,8 @@ const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/M
 export async function starte() {
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'yws-theme-'));
   const prozess = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profil}`,
-    '--no-first-run', '--hide-scrollbars', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE *.swmig.lan, EXCLUDE 127.0.0.1'],
+    '--no-first-run', '--hide-scrollbars', '--host-resolver-rules=' + (process.env.YWS_REGELN || 'MAP * ~NOTFOUND, EXCLUDE *.swmig.lan, EXCLUDE 127.0.0.1'),
+    ...(process.env.YWS_REGELN ? ['--ignore-certificate-errors'] : [])],
     { stdio: ['ignore', 'ignore', 'pipe'] });
   const adresse = await new Promise((ok, nein) => {
     let text = '';
