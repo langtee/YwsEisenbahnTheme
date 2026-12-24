@@ -1,6 +1,6 @@
 /*
  * Prüft das Theme auf der Test-VM und legt Bildschirmfotos ab:  node dev/pruefung.mjs <Ordner>
- * Die Kasse endet vor dem reCAPTCHA. Es entsteht kein Konto und keine Bestellung.
+ * Die Kasse endet hier beim Formular, es entsteht kein Konto. Weiter bis vor den Bestellknopf: dev/kasse.mjs
  */
 import fs from 'node:fs';
 import { starte } from './browser.mjs';
@@ -62,8 +62,8 @@ await s.bild(`${ZIEL}/6-menue-390.png`, false);
 for (const w of BILDER) {
   await groesse(w);
   await s.gehe(B + '/');
-  const r = await s.js(`(() => { const f = document.querySelector('.footer-main'); const r = f.getBoundingClientRect(); return { y: r.y + scrollY, h: r.height, links: [...f.querySelectorAll('a')].map(a => a.textContent.trim()).filter(Boolean) }; })()`);
-  console.log('Fuß', w, JSON.stringify(r.links));
+  const r = await s.js(`(() => { document.querySelector('.cookie-permission-container')?.remove(); const f = document.querySelector('.footer-main'); const r = f.getBoundingClientRect(); return { y: r.y + scrollY, h: r.height, links: [...document.querySelectorAll('.footer-main a, .footer-main button')].map(a => a.textContent.trim()).filter(Boolean), widerruf: [...document.querySelectorAll('a, button')].filter(a => /Vertrag widerrufen/.test(a.textContent) && a.getBoundingClientRect().width).map(a => Math.round(a.getBoundingClientRect().height)) }; })()`);
+  console.log('Fuß', w, JSON.stringify(r.links), 'Widerruf-Knopf Höhe', JSON.stringify(r.widerruf));
   const bild = await s.s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x: 0, y: r.y, width: w, height: r.h, scale: 1 } });
   fs.writeFileSync(`${ZIEL}/7-fuss-${w}.png`, Buffer.from(bild.data, 'base64'));
 }
@@ -75,7 +75,7 @@ await klick('.btn-buy');
 await warte(`!!document.querySelector('.offcanvas.show .line-item')`);
 await pruefe('4-warenkorb', B + '/checkout/cart');
 
-// Kasse: Seite mit Anmeldung und Gastbestellung. Weiter geht es nur mit reCAPTCHA, das wird nicht umgangen.
+// Kasse: Seite mit Anmeldung und Gastbestellung
 await pruefe('5-kasse', B + '/checkout/register');
 console.log('Kasse', JSON.stringify(await s.js(`({ formular: !!document.querySelector('form.register-form'), kopf: !!document.querySelector('.header-minimal'), fuss: !!document.querySelector('.footer-minimal') })`)));
 

@@ -19,7 +19,8 @@
 }
 
 // Sonst sieht "H0" wie "Ho" aus
-body { font-variant-numeric: lining-nums; }
+// Formularfelder erben die Einstellung nicht von selbst, die 1 sähe dort wie ein I aus
+body, input, select, button, textarea { font-variant-numeric: lining-nums; }
 
 h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 'Yeseva One', Georgia, serif; font-weight: 400; }
 
@@ -75,7 +76,19 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 .header-actions-btn .icon { color: currentColor; }
 // Shopware schiebt das Symbol 6 px nach unten, dann liegt es auf dem Wort
 .header-actions-btn .icon > svg { top: 0; }
-.header-main .header-cart-badge { position: absolute; top: -4px; left: 1.75rem; }
+.header-main .header-cart-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: auto;
+    left: auto;
+    width: auto;
+    min-width: 1.1rem;
+    height: 1.1rem;
+    padding: 0 .2rem;
+    line-height: 1.1rem;
+    font-size: .75rem;
+}
 .yws-wort { font-size: .875rem; line-height: 1.2; white-space: nowrap; }
 // Warenkorb: oben Symbol und Betrag, darunter das Wort
 .header-main .header-cart-btn {
@@ -92,6 +105,12 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 .header-main .header-cart-badge { background-color: $yws-knopfgelb !important; color: $yws-dunkel; }
 
 .header-logo-main-img { width: auto; max-height: 76px; }
+@media (min-width: 992px) {
+    .header-main { padding-bottom: 0; }
+    .header-main .header-row { padding-block: .75rem; margin-block: 0; }
+    .header-main .header-logo-col { padding-bottom: 0; }
+    .header-main .header-logo-picture, .header-main .header-logo-main-link { display: block; line-height: 0; }
+}
 @media (max-width: 767px) {
     .header-logo-main-img { max-height: 52px; }
 }
@@ -110,13 +129,27 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
     &:hover, &:focus-visible { background: #ffd062; color: $yws-dunkel; }
 }
 
-// Am Handy ist die Suche immer offen (ganze Breite), der Lupen-Knopf entfällt
+// Handy-Kopf wie im Entwurf: oben Logo, rechts Konto, Warenkorb, Menü als Symbole; darunter die Suche
 @media (max-width: 575px) {
+    .header-main { padding-bottom: .75rem; }
+    .header-main .header-row { padding-top: .5rem; }
+    .header-main .header-logo-col { order: 0; flex: 1 1 0; width: auto; min-width: 0; margin: 0; padding-right: .25rem; }
+    .header-main .header-actions-col { order: 1; flex: 0 0 auto; width: auto; }
+    .header-main .header-search-col { order: 2; flex: 0 0 100%; margin-top: .5rem; }
+    .header-main .header-actions-col > .row { flex-wrap: nowrap; }
+    // Menü steht im Shopware-Template vorn, hier gehört es ans Ende
+    .header-main .header-actions-col > .row > .col.d-sm-none { order: 3; flex: 0 0 auto; width: auto; }
+    .header-main .yws-wort { display: none; }
+    .header-main .header-actions-btn { display: inline-flex; width: 44px; height: 44px; padding: 0; }
+
     .header-main #searchCollapse { display: block; }
-    .header-main .search-toggle, .header-main .header-close-btn { display: none; }
-    .header-main .header-logo-col { text-align: left; }
+    .header-main .header-search { margin-block: 0 !important; }
+    .header-main .search-toggle, .header-main .col-auto:has(> .search-toggle), .header-main .header-close-btn { display: none; }
     .header-main .header-logo-main { text-align: left !important; }
     .header-main .header-logo-picture { margin-left: 0 !important; }
+}
+@media (max-width: 575px) {
+    .header-logo-main-img { max-height: 46px; max-width: 100%; }
 }
 
 .header-minimal-contact, .header-minimal .header-minimal-back-to-shop-button { color: $yws-creme; }
@@ -135,13 +168,18 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
         display: inline-flex;
         align-items: center;
         min-height: 48px;
+        padding-inline: .4rem;
         color: $yws-creme;
         border: 0;
     }
-    .main-navigation-link:hover, .main-navigation-link:focus-visible, .main-navigation-link.active {
-        color: $yws-knopfgelb;
-        text-decoration: underline;
-    }
+    .main-navigation-link::after { margin-left: .2rem; }
+    .main-navigation-menu-list .main-navigation-link::after { color: inherit; border-top-color: currentColor; }
+    .main-navigation-link:hover, .main-navigation-link:focus-visible { color: $yws-knopfgelb; }
+    // Aktiver Punkt: genau eine Linie, gelb (Shopware bringt die Linie am Text mit)
+    .main-navigation-link:hover .main-navigation-link-text,
+    .main-navigation-link:focus-visible .main-navigation-link-text,
+    .main-navigation-link.active .main-navigation-link-text,
+    .nav-item.active .main-navigation-link .main-navigation-link-text { color: $yws-knopfgelb; border-color: $yws-knopfgelb; }
 }
 
 // Unter 992 px gibt es kein Menüband, nur die gelbe Linie
@@ -152,6 +190,19 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 @media (min-width: 1024px) {
     #mainNavigation .navigation-flyout-categories.is-level-1 { display: none; }
 }
+
+// Sprachwahl mit Namen, nicht nur Flagge
+.navigation-offcanvas-actions .top-bar-nav-text { display: inline; margin-left: .25rem; }
+.navigation-offcanvas-actions .dropdown-toggle { min-height: 44px; }
+
+.offcanvas-header, .offcanvas-header .btn, .offcanvas-close-btn, .offcanvas .offcanvas-close {
+    background-color: $yws-petrol;
+    color: $yws-creme;
+
+    .icon { color: $yws-creme; }
+}
+
+.checkout-aside-summary, .checkout-aside-container .card { background-color: $yws-sand; }
 
 .navigation-offcanvas .yws-schwestershops {
     padding: 1rem;
@@ -178,7 +229,9 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
     a:hover, .footer-link:hover { color: $yws-knopfgelb; }
     a { text-decoration: underline; }
     .footer-column-headline { font-family: 'Yeseva One', Georgia, serif; font-weight: 400; }
-    .footer-contact-hotline, .footer-contact-hotline a { font-family: 'Yeseva One', Georgia, serif; font-size: 1.5rem; }
+    // Öffnungszeiten in der Textschrift, nur die Telefonnummer groß
+    .footer-contact-hotline { font-family: 'Vollkorn', Georgia, serif; font-size: 1.125rem; }
+    .footer-contact-hotline a { font-family: 'Yeseva One', Georgia, serif; font-size: 1.5rem; }
     .footer-column, .footer-bottom, .footer-logos { border-color: rgba($yws-creme, .25); }
     .footer-logo, .footer-logo-image { background: $yws-weiss; }
     // Shopware legt hier einen hellen Grund hin, darauf wäre die helle Schrift unlesbar
