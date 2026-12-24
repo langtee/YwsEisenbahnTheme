@@ -1,0 +1,10 @@
+{% sw_extends '@Storefront/storefront/component/buy-widget/buy-widget-form.html.twig' %}
+
+{# Wo man nur 1 Stück kaufen kann, braucht es kein Mengenfeld #}
+{% block buy_widget_buy_quantity_container %}
+    {% if product.calculatedMaxPurchase > 1 %}
+        {{ parent() }}
+    {% else %}
+        <input type="hidden" name="lineItems[{{ product.id }}][quantity]" value="1">
+    {% endif %}
+{% endblock %}

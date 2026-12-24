@@ -19,7 +19,8 @@
             "sold": "Vendido",
             "similar": "Ver similares",
             "add": "Al carrito",
-            "tabs": "Subcategorías"
+            "tabs": "Subcategorías",
+            "filter": "Filtrar"
         },
         "chip": {
             "new": "Nuevo",
@@ -29,6 +30,22 @@
             "noBox": "sin caja",
             "tinker": "Para bricolaje",
             "digital": "Digital"
+        },
+        "article": {
+            "single": "Pieza única",
+            "oneLeft": "Solo queda 1",
+            "facts": "Datos",
+            "condition": "Estado",
+            "detail": "Estado en detalle",
+            "box": "Caja original",
+            "yes": "sí",
+            "no": "no",
+            "digital": "Digital",
+            "maker": "Fabricante",
+            "makerNumber": "Referencia del fabricante",
+            "number": "Número de artículo",
+            "question": "¿Preguntas sobre este artículo?",
+            "phone": "Teléfono +49 7681 25 445"
         }
     }
 }

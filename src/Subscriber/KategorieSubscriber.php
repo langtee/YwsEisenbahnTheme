@@ -8,6 +8,7 @@ use Shopware\Core\Content\Product\Events\ProductListingCriteriaEvent;
 use Shopware\Core\Content\Product\Events\ProductSearchCriteriaEvent;
 use Shopware\Core\Framework\Struct\ArrayStruct;
 use Shopware\Storefront\Page\Navigation\NavigationPageLoadedEvent;
+use Shopware\Storefront\Page\Product\ProductPageCriteriaEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
@@ -25,6 +26,7 @@ class KategorieSubscriber implements EventSubscriberInterface
             ProductListingCriteriaEvent::class => 'ladeKartendaten',
             ProductSearchCriteriaEvent::class => 'ladeKartendaten',
             NavigationPageLoadedEvent::class => 'ladeReiter',
+            ProductPageCriteriaEvent::class => 'ladeArtikeldaten',
         ];
     }
 
@@ -32,6 +34,11 @@ class KategorieSubscriber implements EventSubscriberInterface
     {
         // Eigenschaften für die Merkmale, Kategorien für „Ähnliche ansehen“
         $event->getCriteria()->addAssociation('properties');
+        $event->getCriteria()->addAssociation('categories');
+    }
+
+    public function ladeArtikeldaten(ProductPageCriteriaEvent $event): void
+    {
         $event->getCriteria()->addAssociation('categories');
     }
 

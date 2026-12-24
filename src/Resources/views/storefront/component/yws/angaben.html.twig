@@ -1,0 +1,38 @@
+{# Angaben zum Artikel: jede Zeile nur, wenn das Feld gefüllt ist #}
+{% set zustand = null %}
+{% for merkmal in ['new', 'mint', 'used', 'tinker'] %}
+    {% if not zustand and merkmal in merkmale %}{% set zustand = merkmal %}{% endif %}
+{% endfor %}
+{% set gebraucht = zustand in ['mint', 'used', 'tinker'] %}
+
+{# „Einzelstück“ nur bei gebrauchter Ware mit Bestand 1, sonst bei Bestand 1 „Nur noch 1 Stück“ #}
+{% set titel = 'ywsTheme.article.facts'|trans %}
+{% if artikel.available and artikel.stock == 1 %}
+    {% if gebraucht %}
+        {% set titel = 'ywsTheme.article.single'|trans %}
+        {% if zustand != 'tinker' %}{% set titel = titel ~ ', ' ~ ('ywsTheme.chip.' ~ zustand)|trans|lower %}{% endif %}
+    {% else %}
+        {% set titel = 'ywsTheme.article.oneLeft'|trans %}
+    {% endif %}
+{% endif %}
+
+{% set zeilen = [] %}
+{% if zustand %}{% set zeilen = zeilen|merge([['condition', ('ywsTheme.chip.' ~ zustand)|trans]]) %}{% endif %}
+{% set zustandstext = yws_zustandstext(artikel) %}
+{% if zustandstext %}{% set zeilen = zeilen|merge([['detail', zustandstext]]) %}{% endif %}
+{% if 'withBox' in merkmale %}{% set zeilen = zeilen|merge([['box', 'ywsTheme.article.yes'|trans]]) %}{% endif %}
+{% if 'noBox' in merkmale %}{% set zeilen = zeilen|merge([['box', 'ywsTheme.article.no'|trans]]) %}{% endif %}
+{% if 'digital' in merkmale %}{% set zeilen = zeilen|merge([['digital', 'ywsTheme.article.yes'|trans]]) %}{% endif %}
+{% if artikel.manufacturer.translated.name %}{% set zeilen = zeilen|merge([['maker', artikel.manufacturer.translated.name]]) %}{% endif %}
+{% if artikel.manufacturerNumber %}{% set zeilen = zeilen|merge([['makerNumber', artikel.manufacturerNumber]]) %}{% endif %}
+{% set zeilen = zeilen|merge([['number', artikel.productNumber]]) %}
+
+<div class="yws-angaben">
+    <h2>{{ titel|sw_sanitize }}</h2>
+    <dl>
+        {% for zeile in zeilen %}
+            <div><dt>{{ ('ywsTheme.article.' ~ zeile[0])|trans|sw_sanitize }}</dt><dd>{{ zeile[1] }}</dd></div>
+        {% endfor %}
+    </dl>
+</div>
+<p class="yws-frage"><strong>{{ 'ywsTheme.article.question'|trans|sw_sanitize }}</strong> {{ 'ywsTheme.article.phone'|trans|sw_sanitize }}</p>

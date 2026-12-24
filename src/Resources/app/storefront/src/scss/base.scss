@@ -267,9 +267,9 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
     .card-body { display: flex; flex-direction: column; padding: 0; }
     .product-image-wrapper { position: relative; flex: none; width: 100%; height: auto; min-height: 0; aspect-ratio: 3 / 2; margin: 0; background: #fff; overflow: hidden; }
     // contain statt cover: vom Artikel wird nichts abgeschnitten
-    .product-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .product-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
     .product-image-placeholder { position: absolute; inset: 0; padding: 12%; }
-    .product-info { display: flex; flex-direction: column; flex: 1; gap: .6rem; padding: 1rem; }
+    .product-info { display: flex; flex-direction: column; flex: 1; gap: 12px; margin: 0; padding: 16px 1rem 1rem; }
     .product-name {
         display: block;
         height: auto;
@@ -285,11 +285,13 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
         hyphens: auto;
         overflow-wrap: break-word;
     }
-    .product-description, .product-variant-characteristics:empty { display: none; }
-    .product-price-info { height: auto; margin: auto 0 0; }
+    .product-description, .product-variant-characteristics, .product-rating:empty { display: none; }
+    .product-price-unit { height: auto; min-height: 0; margin: 0; }
+    .product-price-unit:not(:has(span)) { display: none; }
+    .product-price-info { height: auto; min-height: 0; margin: 0; }
     .product-price-wrapper { text-align: left; }
     .product-price { font-size: 1.4rem; color: $yws-bordeaux; }
-    .product-action { position: relative; z-index: 2; }
+    .product-action { position: relative; z-index: 2; margin-top: auto; }
     .yws-verkauft-unten { margin-top: auto; }
 }
 .yws-merkmale { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
@@ -303,7 +305,7 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
     .cms-element-product-listing .cms-listing-row { --bs-gutter-x: .6rem; }
     .cms-element-product-listing .cms-listing-col { flex: 0 0 auto; width: 50%; margin-bottom: .6rem; }
     .product-box.box-standard {
-        .product-info { padding: .7rem; }
+        .product-info { padding: 16px .7rem .7rem; }
         .product-name { font-size: 1.0625rem; }
         .product-price { font-size: 1.25rem; }
         .btn-buy, .yws-aehnlich { font-size: 1rem; padding-inline: .25rem; text-align: center; line-height: 1.15; }
@@ -339,3 +341,72 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 .container-main:has(.cms-block-category-heading) { padding-top: 0; }
 // ein Pixel Überlappung, sonst bleibt zwischen den gelben Flächen eine Haarlinie
 .container-main:has(.cms-block-category-heading) .cms-block-category-heading { margin-top: -1px; }
+
+.yws-kurztext { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; font-size: 1rem; line-height: 1.35; hyphens: auto; overflow-wrap: break-word; }
+
+// Reduzierte Artikel: kein Prozentsatz, alter Preis lesbar, Zeichen in Bordeaux
+.list-price-percentage { display: none; }
+.product-price-wrapper .list-price, .product-detail-price-container .list-price, .product-detail-list-price-wrapper { font-family: 'Vollkorn', Georgia, serif; font-size: 1.125rem; color: $yws-dunkel; opacity: 1; }
+.product-badges .badge.badge-discount, .badge.badge-discount { background: $yws-bordeaux !important; color: $yws-creme; }
+
+// ---------- Kategorie am Handy ----------
+.cms-block-image-text:not(:has(img)):not(:has(.cms-element-text *)) { display: none; }
+.yws-filter-sortierung { display: flex; gap: 10px; }
+@media (max-width: 991px) {
+    .container-main:has(.cms-block-category-heading) .cms-block-category-heading { margin-bottom: 12px; }
+    // der lange Shopware-Knopf entfällt, der kurze steht neben der Sortierung
+    .cms-element-sidebar-filter > .filter-panel-wrapper-toggle { display: none; }
+    .cms-block-sidebar-filter, .cms-block-category-navigation { margin: 0; }
+    .cms-element-product-listing-actions { flex-direction: column; margin-bottom: .75rem; }
+    .cms-element-product-listing-actions > :last-child { order: -1; margin-bottom: .5rem; }
+    .yws-filter-sortierung .yws-filter { flex: 1 1 0; min-height: 46px; background: $yws-petrol; border-color: $yws-petrol; color: $yws-creme; font-weight: 700; }
+    .yws-filter-sortierung .sorting, .yws-filter-sortierung select { flex: 1 1 0; min-width: 0; min-height: 46px; }
+    .cms-element-product-listing-actions .pagination-nav, .cms-element-product-listing-actions .pagination { margin-bottom: 0; }
+}
+
+// ---------- Etappe 3: Artikelseite ----------
+.is-ctl-product .cms-block-product-heading { display: none; }
+.yws-artikelkopf {
+    .yws-merkmale { margin-bottom: 12px; }
+    .product-detail-name { margin: 0 0 14px; font-size: 2.4rem; line-height: 1.1; hyphens: auto; overflow-wrap: break-word; }
+    .product-detail-price { font-size: 2.4rem; margin-bottom: 0; }
+    .product-detail-ordernumber-container, .product-detail-manufacturer-link { display: none; }
+    .buy-widget-container:not(:has(.buy-widget-quantity)) > * { width: 100%; }
+    .btn-buy { min-height: 58px; font-size: 1.3rem; }
+}
+.yws-artikel-verkauft .delivery-information, .yws-artikel-verkauft .product-detail-delivery-information { display: none; }
+.yws-verkauft-gross { display: inline-block; margin: 0 0 1rem; padding: .5rem 1.6rem; background: $yws-dunkel; color: $yws-creme; font-family: 'Yeseva One', Georgia, serif; font-size: 2.2rem; }
+.yws-artikelkopf > .cms-element-buy-box .yws-aehnlich, .yws-artikelkopf .yws-aehnlich { min-height: 54px; }
+.yws-angaben {
+    margin-top: 20px;
+    padding: 16px 18px 8px;
+    background: $yws-sand;
+
+    h2 { margin-bottom: 10px; font-size: 1.5rem; }
+    dl { margin: 0; }
+    dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; border-top: 1px solid $yws-kartenrand; }
+    dt { font-weight: 400; }
+    dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+}
+.yws-frage { margin-top: 16px; }
+.is-ctl-product .gallery-slider-item img, .is-ctl-product .gallery-slider-thumbnails-item img { background: #fff; }
+@media (max-width: 767px) {
+    .yws-artikelkopf .product-detail-name { font-size: 1.65rem; margin-bottom: 10px; }
+    // Preis und Versandhinweis in einer Zeile, wie im Entwurf
+    .yws-artikelkopf .product-detail-price-container, .yws-artikelkopf .product-detail-tax-container { display: inline-block; vertical-align: baseline; margin: 0 .6rem 0 0; }
+    .yws-artikelkopf .yws-merkmale { margin-bottom: 8px; }
+    // Brotkrumen in einer Zeile zum Wischen, das spart Höhe
+    .is-ctl-product .cms-breadcrumb .breadcrumb, .is-ctl-product .breadcrumb { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; margin-bottom: 0; }
+    .is-ctl-product .breadcrumb-item { flex: 0 0 auto; }
+    .yws-artikelkopf .product-detail-price { font-size: 2.1rem; }
+    .yws-artikelkopf .product-detail-tax { margin-bottom: .25rem; }
+    // flacheres Foto, damit der Kaufknopf früh kommt
+    .is-ctl-product .cms-element-image-gallery .gallery-slider-item-container,
+    .is-ctl-product .cms-element-image-gallery .gallery-slider-item,
+    .is-ctl-product .cms-element-image-gallery .gallery-slider-single-image { height: 220px !important; min-height: 0 !important; }
+    .is-ctl-product .cms-block-gallery-buybox { margin-top: 0; }
+}
+
+.list-price-badge { background: $yws-bordeaux !important; color: $yws-creme !important; }
+.list-price-badge::before, .list-price-badge::after { border-color: transparent; }
+.product-detail-list-price-wrapper .list-price-price { font-size: 1.35rem; color: $yws-dunkel; }

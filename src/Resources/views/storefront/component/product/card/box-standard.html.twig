@@ -14,51 +14,18 @@
     {% endif %}
 {% endblock %}
 
-{# Merkmale nur aus vorhandenen Eigenschaften, erkannt an der ID. Unbekanntes und „Siehe Bilder“ zeigt nichts. #}
+{# Kurze Titel wie „Arnold 2454“ sagen nicht, was es ist: dann folgt der Anfang der Beschreibung #}
 {% block component_product_box_variant_characteristics %}
-    {{ parent() }}
-
-    {% set ywsOptionen = {
-        'd74c6b7531df412296fa6c7eebb8a06b': ['new'],
-        'fe9773892ed04fa887d582f01bb6c820': ['mint'],
-        '522b87568be743af88252ebdb1717447': ['mint', 'withBox'],
-        '5930db420f0e431197d21d0c13fa5177': ['used'],
-        'de401e32aa3f499d95e1cf6c27240d5c': ['used', 'withBox'],
-        '4bc5166f9b0241d1ba7e56af51581534': ['used', 'withBox'],
-        'a65338fdc6794e46b31397097051dc04': ['used', 'withBox'],
-        'e04304b46ee14a4eb5fc599682c21b29': ['used', 'noBox'],
-        'b1615a2e4b7c400ba29266108f9aa0c6': ['used', 'noBox'],
-        '5b3631c5d6d94d95a5f6a577d7a6cd5c': ['used', 'noBox'],
-        'a8515f03fe424d05bc8021134e08f614': ['tinker'],
-        '112860c958d6416c9bc6167ffc151f8f': ['withBox'],
-        '1183a98e8a10459abffd70f321332841': ['noBox'],
-        '6efdc39430a246cba8ce6fb2c45f9c8a': ['digital']
-    } %}
-    {% set ywsMerkmale = [] %}
-    {% for eigenschaft in product.properties|default([]) %}
-        {% set ywsMerkmale = ywsMerkmale|merge(attribute(ywsOptionen, eigenschaft.id) ?? []) %}
-    {% endfor %}
-    {# Widersprechen sich die Angaben zum Karton, zeigen wir keine #}
-    {% if 'withBox' in ywsMerkmale and 'noBox' in ywsMerkmale %}
-        {% set ywsOhneKarton = [] %}
-        {% for m in ywsMerkmale %}
-            {% if m != 'withBox' and m != 'noBox' %}{% set ywsOhneKarton = ywsOhneKarton|merge([m]) %}{% endif %}
-        {% endfor %}
-        {% set ywsMerkmale = ywsOhneKarton %}
+    {% if product.translated.name|length < 25 %}
+        {% set ywsKurz = (product.translated.description ?? product.translated.descriptionTeaser)|yws_kurztext(product.translated.name) %}
+        {% if ywsKurz %}<p class="yws-kurztext">{{ ywsKurz }}</p>{% endif %}
     {% endif %}
 
-    {# „Neu“ und „gebraucht“ zugleich widerspricht sich: keines zeigen. „Neuwertig“ steht für sich. #}
-    {% set ywsWeg = [] %}
-    {% if 'new' in ywsMerkmale and 'used' in ywsMerkmale %}{% set ywsWeg = ['new', 'used'] %}{% endif %}
-    {% if 'mint' in ywsMerkmale %}{% set ywsWeg = ywsWeg|merge(['used']) %}{% endif %}
-
+    {% set ywsMerkmale = yws_merkmale(product) %}
     {% if ywsMerkmale %}
         <ul class="yws-merkmale">
-            {# feste Reihenfolge, jedes Merkmal nur einmal #}
-            {% for merkmal in ['new', 'mint', 'used', 'tinker', 'withBox', 'noBox', 'digital'] %}
-                {% if merkmal in ywsMerkmale and merkmal not in ywsWeg %}
-                    <li>{{ ('ywsTheme.chip.' ~ merkmal)|trans|sw_sanitize }}</li>
-                {% endif %}
+            {% for merkmal in ywsMerkmale %}
+                <li>{{ ('ywsTheme.chip.' ~ merkmal)|trans|sw_sanitize }}</li>
             {% endfor %}
         </ul>
     {% endif %}
@@ -76,30 +43,12 @@
     {% if product.available %}
         {{ parent() }}
     {% else %}
-        {# „Ähnliche ansehen“ führt in die tiefste Unterkategorie des Artikels. Ist man dort schon, entfällt der Link. #}
-        {% set ywsWurzel = '|' ~ context.salesChannel.navigationCategoryId ~ '|' %}
-        {% set ywsHier = app.request.attributes.get('navigationId') %}
-        {# unter den tiefsten Kategorien die alphabetisch erste; schon dort = kein Link #}
-        {% set ywsTiefe = 0 %}
-        {% set ywsZiel = null %}
-        {% set ywsSchonDa = false %}
-        {% for k in product.categories|default([]) %}
-            {% if k.active and k.visible and k.type == 'page' and ywsWurzel in k.path %}
-                {% if k.level > ywsTiefe %}
-                    {% set ywsTiefe = k.level %}
-                    {% set ywsZiel = k %}
-                    {% set ywsSchonDa = k.id == ywsHier %}
-                {% elseif k.level == ywsTiefe %}
-                    {% if k.translated.name < ywsZiel.translated.name %}{% set ywsZiel = k %}{% endif %}
-                    {% set ywsSchonDa = ywsSchonDa or k.id == ywsHier %}
-                {% endif %}
-            {% endif %}
-        {% endfor %}
+        {% set ywsZiel = yws_aehnlich(product, context.salesChannel.navigationCategoryId, app.request.attributes.get('navigationId')) %}
 
         <div class="yws-verkauft-unten">
-            {% if ywsZiel and not ywsSchonDa %}
+            {% if ywsZiel %}
                 <div class="product-action">
-                    <a class="yws-aehnlich" href="{{ seoUrl('frontend.navigation.page', { navigationId: ywsZiel.id }) }}">
+                    <a class="yws-aehnlich" href="{{ seoUrl('frontend.navigation.page', { navigationId: ywsZiel }) }}">
                         {{ 'ywsTheme.card.similar'|trans|sw_sanitize }}
                     </a>
                 </div>

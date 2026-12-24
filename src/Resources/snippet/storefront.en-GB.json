@@ -19,7 +19,8 @@
             "sold": "Sold",
             "similar": "See similar",
             "add": "Add to cart",
-            "tabs": "Subcategories"
+            "tabs": "Subcategories",
+            "filter": "Filter"
         },
         "chip": {
             "new": "New",
@@ -29,6 +30,22 @@
             "noBox": "no box",
             "tinker": "For tinkering",
             "digital": "Digital"
+        },
+        "article": {
+            "single": "One of a kind",
+            "oneLeft": "Only 1 left",
+            "facts": "Details",
+            "condition": "Condition",
+            "detail": "Condition in detail",
+            "box": "Original box",
+            "yes": "yes",
+            "no": "no",
+            "digital": "Digital",
+            "maker": "Manufacturer",
+            "makerNumber": "Manufacturer number",
+            "number": "Item number",
+            "question": "Questions about this item?",
+            "phone": "Phone +49 7681 25 445"
         }
     }
 }

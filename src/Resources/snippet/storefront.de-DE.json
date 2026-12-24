@@ -19,7 +19,8 @@
             "sold": "Verkauft",
             "similar": "Ähnliche ansehen",
             "add": "In den Korb",
-            "tabs": "Unterkategorien"
+            "tabs": "Unterkategorien",
+            "filter": "Filter"
         },
         "chip": {
             "new": "Neu",
@@ -29,6 +30,22 @@
             "noBox": "ohne OVP",
             "tinker": "Bastlermodell",
             "digital": "Digital"
+        },
+        "article": {
+            "single": "Einzelstück",
+            "oneLeft": "Nur noch 1 Stück",
+            "facts": "Angaben",
+            "condition": "Zustand",
+            "detail": "Zustand im Einzelnen",
+            "box": "Originalverpackung",
+            "yes": "ja",
+            "no": "nein",
+            "digital": "Digital",
+            "maker": "Hersteller",
+            "makerNumber": "Herstellernummer",
+            "number": "Artikelnummer",
+            "question": "Frage zu diesem Artikel?",
+            "phone": "Telefon 07681 25 445"
         }
     }
 }

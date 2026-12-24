@@ -6,6 +6,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Shopware\Core\Content\Category\Service\NavigationLoader;
 use YwsEisenbahnTheme\Command\LogoSetzenCommand;
 use YwsEisenbahnTheme\Subscriber\KategorieSubscriber;
+use YwsEisenbahnTheme\Twig\ProduktExtension;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
 
@@ -17,4 +18,6 @@ return static function (ContainerConfigurator $container): void {
     $container->services()->set(KategorieSubscriber::class)
         ->args([service(NavigationLoader::class)])
         ->tag('kernel.event_subscriber');
+
+    $container->services()->set(ProduktExtension::class)->tag('twig.extension');
 };

@@ -1,0 +1,13 @@
+{% sw_extends '@Storefront/storefront/component/product/listing.html.twig' %}
+
+{# Am Handy ein kurzer „Filter“-Knopf direkt neben der Sortierung #}
+{% block element_product_listing_sorting %}
+    <div class="yws-filter-sortierung">
+        {% if sidebar %}
+            <button type="button" class="btn yws-filter d-lg-none" data-off-canvas-filter="true" aria-haspopup="dialog">
+                {{ 'ywsTheme.card.filter'|trans|sw_sanitize }}
+            </button>
+        {% endif %}
+        {{ parent() }}
+    </div>
+{% endblock %}

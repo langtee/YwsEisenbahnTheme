@@ -1,0 +1,16 @@
+{% sw_extends '@Storefront/storefront/component/buy-widget/buy-widget.html.twig' %}
+
+{# Verkauft: statt Preis ein deutliches Schild und der Weg zu ähnlichen Stücken #}
+{% block buy_widget_price %}
+    {% if product.available %}
+        {{ parent() }}
+    {% else %}
+        <p class="yws-verkauft-gross">{{ 'ywsTheme.card.sold'|trans|sw_sanitize }}</p>
+        {% set ywsZiel = yws_aehnlich(product, context.salesChannel.navigationCategoryId) %}
+        {% if ywsZiel %}
+            <a class="yws-aehnlich" href="{{ seoUrl('frontend.navigation.page', { navigationId: ywsZiel }) }}">{{ 'ywsTheme.card.similar'|trans|sw_sanitize }}</a>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block buy_widget_tax %}{% if product.available %}{{ parent() }}{% endif %}{% endblock %}

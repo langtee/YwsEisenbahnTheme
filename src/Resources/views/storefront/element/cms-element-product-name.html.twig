@@ -1,0 +1,4 @@
+{% sw_extends '@Storefront/storefront/element/cms-element-product-name.html.twig' %}
+
+{# Auf der Artikelseite steht der Name in der rechten Spalte, über dem Preis (siehe cms-element-buy-box) #}
+{% block element_product_name %}{% if not (page.product is defined) %}{{ parent() }}{% endif %}{% endblock %}
