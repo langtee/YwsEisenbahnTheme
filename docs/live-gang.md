@@ -105,7 +105,8 @@ bin/console plugin:refresh && bin/console plugin:install --activate YwsEisenbahn
 Erwartet: `[OK] … installed 1 plugin(s).` oder ähnlich, `Cache … successfully cleared`, und die
 Theme-Zeilen **genau wie vorher** (Eisenbahn weiter `Eisenbahn`).
 **STOPP** bei Fehlermeldung oder geänderter Zuweisung. Danach die drei Shops kurz aufrufen: unverändert.
-Startet ein Shop oder `bin/console` nicht: **Abschnitt 11 (Notfall).**
+Startet ein Shop oder `bin/console` nicht: **Abschnitt 11 (Notfall).** Bricht schon die Installation ab,
+aktiviert Shopware das Plugin nicht und die Shops laufen weiter; trotzdem N1 und STOPP.
 
 ## 5. Logo
 
@@ -196,11 +197,11 @@ auf das Aussehen.
 
 <!-- probe:10b -->
 ```bash
-cd ~/html/puppen-kunterbunt && S=$(ls -d ~/yws-livegang/sicherung-* | tail -1)
+cd ~/html/puppen-kunterbunt && S=$(ls -d ~/yws-livegang/sicherung-* | tail -1) && Z="$S/YwsEisenbahnTheme-entfernt-$(date +%H%M%S)"
 bin/console plugin:uninstall YwsEisenbahnTheme --clearCache \
- && test ! -e "$S/YwsEisenbahnTheme-entfernt" && mv custom/plugins/YwsEisenbahnTheme "$S/YwsEisenbahnTheme-entfernt" \
+ && mv custom/plugins/YwsEisenbahnTheme "$Z" && echo "Ordner liegt jetzt in $Z" \
  && bin/console plugin:refresh && bin/console cache:clear && bin/console cache:clear:http \
- && php ~/yws-livegang/1.0.1/werkzeug.php stand
+ && php ~/yws-livegang/1.0.1/werkzeug.php stand || echo "STOPP"
 ```
 
 Erwartet: `[OK]`, je Kanal das alte Theme. Die Logo-Dateien bleiben in der Medienverwaltung (harmlos).
@@ -226,7 +227,7 @@ mkdir -p "$N" && mv custom/plugins/YwsEisenbahnTheme "$N/" && rm -rf var/cache/p
  && bin/console cache:clear && bin/console cache:clear:http && php ~/yws-livegang/1.0.1/werkzeug.php stand
 ```
 
-Erwartet: zweimal ohne Fehler, je Kanal eine Zeile, die Shops laufen wieder.
+Erwartet: `Cache … successfully cleared`, je Kanal eine Zeile, die Shops laufen wieder.
 
 ### N2. War das neue Theme schon zugewiesen: altes zurücksetzen
 
@@ -245,7 +246,7 @@ cd ~/html/puppen-kunterbunt && php ~/yws-livegang/1.0.1/werkzeug.php notaus \
 Läuft es dann immer noch nicht: **STOPP**, Fehlermeldung in den Chat; die Ursache liegt woanders.
 
 Danach nicht weitermachen. Die Plugin-Zeile bleibt in der Verwaltung stehen; das ist harmlos, bis eine
-korrigierte Fassung kommt.
+korrigierte Fassung kommt. Diese wird dann wie in Schritt 3 und 4 eingespielt (neuer Paketordner).
 
 ---
 
@@ -253,8 +254,11 @@ korrigierte Fassung kommt.
 
 `bin/paket.sh` baut aus dem committeten Stand `paket/<Version>/` (nicht im Git): ZIP (nur `composer.json`
 und `src/`), `SHA256SUMS`, `werkzeug.php`, `eigenschaften.txt`, `alte-themes.sha256`.
-Version 1.0.0: `YwsEisenbahnTheme-1.0.1.zip`,
-SHA256 `ff2425ef0cc3cb36a61f55232a9ce04b72ab9f3a2302c2af6273b2267ac74335`.
+Version 1.0.1: `YwsEisenbahnTheme-1.0.1.zip`,
+SHA256 `56264259993f002bf9124a3a238c43872a6fafe0d70e16b3ed98fa422828de79`.
+Neu gegenüber 1.0.0: Ein Fehler beim Leeren des Caches nach einem Verkauf wird nur protokolliert;
+die Zusatzdaten für Karten lädt nur noch der Eisenbahn-Kanal. Das Paket liegt auf der Test-VM in
+`~/yws-livegang/1.0.1`.
 
 ## Was schon beim Aktivieren wirkt (Schritt 4, vor dem Zuweisen)
 
@@ -266,8 +270,8 @@ seine bisherige Rechnungsvorlage.
 | --- | --- | --- |
 | Vorlagen, Stile, Flaggen, Texte | ohne Wirkung | keine |
 | Rechnungsvorlage | ohne Wirkung; erst nach dem Zuweisen beim Eisenbahn-Kanal, byte-gleich mit der heutigen | keine, sie behalten ihre eigene |
-| Cache bei Verkauf (`VerkaufSubscriber`) | **wirkt sofort in allen Shops**: verkaufter oder wieder lieferbarer Artikel leert seine Seiten sofort | ja, unsichtbar; Anzeige wird aktueller |
-| Zusatzdaten für Karten (`KategorieSubscriber`) | **wirkt sofort in allen Shops**: lädt Eigenschaften und Kategorien mit und baut auf Kategorieseiten eine Liste der Unterkategorien | ja, unsichtbar; etwas mehr Datenbankarbeit |
+| Cache bei Verkauf (`VerkaufSubscriber`) | **wirkt sofort in allen Shops**: verkaufter oder wieder lieferbarer Artikel leert seine Seiten sofort. Ein Fehler dabei wird nur protokolliert und bricht keine Bestellung ab | ja, unsichtbar; Anzeige wird aktueller |
+| Zusatzdaten für Karten (`KategorieSubscriber`) | wirkt ab dem Aktivieren, aber **nur im Kanal Eisenbahn**; das alte Theme zeigt davon nichts | keine: gleich viele Datenbankabfragen wie ohne Plugin |
 | Startseitendaten (`StartseiteSubscriber`) | ohne Wirkung (nur im Kanal mit der Wurzel Modelleisenbahn) | keine |
 
 ## PayPal (im Code geprüft, nicht getestet)
@@ -281,13 +285,27 @@ Erwartete Kleinigkeiten:
 
 Ob die Knöpfe wirklich erscheinen, zeigt erst Schritt 8 (PayPal ist auf der Test-VM abgeschaltet).
 
-## Generalprobe (24.12.2026)
+## Zwischenspeicher
+
+`cache:clear` löscht den Ordner `var/cache`. Liegt der HTTP-Cache dort (wie in der Probe), ist er damit
+leer. Liegt er bei mStudio in Redis oder hinter einem Proxy, reicht das nicht; `cache:clear:http` leert
+ihn in jedem Fall. Deshalb stehen beide Befehle in den Blöcken. In der Probe belegt: beide leeren den
+HTTP-Cache; Redis oder Proxy waren nicht nachstellbar.
+
+## Generalprobe mit 1.0.1 (24.12.2026)
 
 Abgeschottete Kopie auf der Test-VM (eigene Container, Netz ohne Außenverbindung, keine offenen Ports,
 kein Mailprogramm), Datenbank aus `yws-theme-vor-install-20261224`, alte Themes im Live-Stand, ohne
-Lagerplatz-App. Die Blöcke 1–5, 7, 9a, 9b wurden aus diesem Dokument ausgeführt, danach 3–7 ein zweites
-Mal. Alle wie erwartet; nach Rückweg A und B waren die drei Shops wie vorher. Kopie danach gelöscht.
-Die laufende VM blieb unverändert.
+Lagerplatz-App, HTTP-Cache eingeschaltet. Die Blöcke 1–5, 7, 10a, 10b wurden aus diesem Dokument
+ausgeführt, danach noch einmal 3–7. Nach 10a und 10b waren die drei Shops wie vorher, ohne zusätzliches
+Leeren.
 
-Nicht geprobt: Schritt 0 (Hochladen), Schritt 6 (Verwaltung), Schritt 8 (Ansehen), die Umgebung von
-mStudio selbst (Befehle `php`, `mysqldump`, `unzip`, Rechte) und Produktbilder in der Kopie.
+- Verkauf des letzten Stücks mit absichtlich ausgelöstem Cache-Fehler: Buchung lief durch, ein
+  Protokolleintrag. Gegenprobe mit 1.0.0: Buchung brach ab.
+- Kunterbunt und Modellautos: je Seite gleich viele Datenbankabfragen wie ohne Plugin.
+- Notfall (N1, N3) mit unlesbarer Klasse, Fehler beim Start und kaputter Dienstliste: Shops und
+  `bin/console` liefen wieder; danach ließ sich die heile Fassung wieder einspielen.
+
+Kopie danach gelöscht, die laufende VM blieb unverändert. Nicht geprobt: Schritt 0 (Hochladen),
+Schritte 6 und 9 (Verwaltung), Schritt 8 (Ansehen), die Umgebung von mStudio selbst (Befehle `php`,
+`mysqldump`, `unzip`, Rechte) und Produktbilder.
