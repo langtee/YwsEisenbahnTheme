@@ -9,13 +9,16 @@
                  alt="{{ 'ywsTheme.start.heroAlt'|trans|striptags }}">
         </picture>
         <div class="yws-held-text">
-            <h1>{{ 'ywsTheme.start.title'|trans|sw_sanitize }}</h1>
-            <p>{{ 'ywsTheme.start.subtitle'|trans|sw_sanitize }}</p>
+            <div class="container">
+                <h1>{{ 'ywsTheme.start.title'|trans|sw_sanitize }}</h1>
+                <p>{{ 'ywsTheme.start.subtitle'|trans|sw_sanitize }}</p>
+            </div>
         </div>
     </section>
 
     {% if start.spuren %}
         <section class="yws-abschnitt">
+            <div class="container">
             <h2>{{ 'ywsTheme.start.gaugeTitle'|trans|sw_sanitize }}</h2>
             <div class="yws-spuren">
                 {% for spur in start.spuren %}
@@ -23,34 +26,36 @@
                         <span class="yws-wagen" style="--breit: {{ spur.breit }}px; --schmal: {{ spur.schmal }}px">
                             <img src="{{ asset('assets/start/wagen-520.webp', 'theme') }}" width="520" height="172" alt="">
                         </span>
-                        <span><b>{{ ('ywsTheme.start.gauge.' ~ spur.key)|trans|sw_sanitize }}</b><br>{{ 'ywsTheme.start.scale'|trans|sw_sanitize }} {{ app.request.locale starts with 'en' ? spur.scale|replace({',': '.'}) : spur.scale }}</span>
+                        <span><b>{{ ('ywsTheme.start.gauge.' ~ spur.key)|trans|sw_sanitize }}</b><br><span class="yws-massstab">{{ 'ywsTheme.start.scale'|trans|sw_sanitize }} </span>{{ app.request.locale starts with 'en' ? spur.scale|replace({',': '.'}) : spur.scale }}</span>
                     </a>
                 {% endfor %}
+            </div>
             </div>
         </section>
     {% endif %}
 
     {% if start.bereiche %}
         <section class="yws-abschnitt yws-abschnitt-kacheln">
+            <div class="container">
             <div class="yws-kacheln">
                 {% for bereich in start.bereiche %}
                     <a href="{{ seoUrl('frontend.navigation.page', { navigationId: bereich.id }) }}">
-                        {% if bereich.bild %}
-                            {% sw_thumbnails 'yws-kachel' with {
-                                media: bereich.bild,
-                                sizes: { default: '320px', md: '25vw', xs: '50vw', sm: '50vw' },
-                                attributes: { alt: '', loading: 'lazy', width: 600, height: 400 }
-                            } %}
-                        {% endif %}
+                        {# festes Bild aus dem Theme; in den Theme-Einstellungen je Bereich austauschbar #}
+                        {% set ywsBildId = config('YwsEisenbahnTheme.config.kachel' ~ bereich.key|capitalize) %}
+                        {% set ywsBild = ywsBildId ? searchMedia([ywsBildId], context.context).get(ywsBildId) : null %}
+                        <img src="{{ ywsBild ? ywsBild.url : asset('assets/start/bereich-' ~ bereich.key ~ '.webp', 'theme') }}"
+                             width="900" height="600" loading="lazy" alt="">
                         <span>{{ ('ywsTheme.start.area.' ~ bereich.key)|trans|sw_sanitize }}</span>
                     </a>
                 {% endfor %}
+            </div>
             </div>
         </section>
     {% endif %}
 
     {% if start.neu.count > 0 %}
         <section class="yws-abschnitt yws-neu">
+            <div class="container">
             <h2>{{ 'ywsTheme.start.newTitle'|trans|sw_sanitize }}</h2>
             <div class="yws-neu-raster">
                 {% for product in start.neu %}
@@ -58,6 +63,7 @@
                         {% sw_include '@Storefront/storefront/component/product/card/box.html.twig' with { product: product, layout: 'standard', displayMode: 'contain' } %}
                     </div>
                 {% endfor %}
+            </div>
             </div>
         </section>
     {% endif %}
@@ -68,6 +74,7 @@
         {% set ywsFotoId = config('YwsEisenbahnTheme.config.ladenfoto') %}
         {% set ywsFoto = ywsFotoId ? searchMedia([ywsFotoId], context.context).get(ywsFotoId) : null %}
         <section class="yws-abschnitt yws-ueber">
+            <div class="container">
             {% if ywsFoto %}
                 {% sw_thumbnails 'yws-ladenfoto' with { media: ywsFoto, sizes: { default: '420px', xs: '100vw' }, attributes: { alt: ywsFoto.translated.alt, loading: 'lazy' } } %}
             {% endif %}
@@ -78,6 +85,7 @@
                 {% if ywsKontakt %}
                     <button type="button" class="btn btn-link-inline" data-ajax-modal="true" data-url="{{ path('frontend.cms.page', { id: ywsKontakt }) }}">{{ 'ywsTheme.start.about.link'|trans|sw_sanitize }}</button>
                 {% endif %}
+            </div>
             </div>
         </section>
     {% endif %}

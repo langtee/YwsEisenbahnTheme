@@ -41,6 +41,26 @@
         <title>Home page</title>
         <title lang="de-DE">Startseite</title>
         <component name="sw-media-field">
+            <name>kachelTrack</name>
+            <label>Tile picture Track material (empty: built-in picture)</label>
+            <label lang="de-DE">Kachelbild Gleismaterial (leer: eingebautes Bild)</label>
+        </component>
+        <component name="sw-media-field">
+            <name>kachelAccessories</name>
+            <label>Tile picture Accessories (empty: built-in picture)</label>
+            <label lang="de-DE">Kachelbild Zubehör (leer: eingebautes Bild)</label>
+        </component>
+        <component name="sw-media-field">
+            <name>kachelSteam</name>
+            <label>Tile picture Steam engines (empty: built-in picture)</label>
+            <label lang="de-DE">Kachelbild Dampfmaschinen (leer: eingebautes Bild)</label>
+        </component>
+        <component name="sw-media-field">
+            <name>kachelCatalogs</name>
+            <label>Tile picture Catalogues (empty: built-in picture)</label>
+            <label lang="de-DE">Kachelbild Kataloge und Bücher (leer: eingebautes Bild)</label>
+        </component>
+        <component name="sw-media-field">
             <name>ladenfoto</name>
             <label>Shop photo (shown only together with the text)</label>
             <label lang="de-DE">Ladenfoto (erscheint nur zusammen mit dem Text)</label>

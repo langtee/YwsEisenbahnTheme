@@ -285,7 +285,7 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
         hyphens: auto;
         overflow-wrap: break-word;
     }
-    .product-description, .product-variant-characteristics, .product-rating:empty { display: none; }
+    .product-description, .product-variant-characteristics, .product-rating:empty, .product-rating:not(:has(*)) { display: none; }
     .product-price-unit { height: auto; min-height: 0; margin: 0; }
     .product-price-unit:not(:has(span)) { display: none; }
     .product-price-info { height: auto; min-height: 0; margin: 0; }
@@ -485,12 +485,15 @@ body:has(.yws-start) .container-main { max-width: none; padding: 0; }
     img { position: absolute; right: 0; bottom: 0; width: max(100%, min(1500px, 117vw), 760px); max-width: none; height: auto; }
 }
 .yws-held-text {
-    position: absolute; left: 40px; top: 56px; right: 16px; max-width: 500px;
+    position: absolute; left: 0; right: 0; top: 56px;
 
+    > .container > * { max-width: 500px; }
     h1 { margin: 0; font-size: clamp(40px, 5vw, 60px); line-height: 1.04; color: $yws-bordeaux; text-wrap: balance; }
     p { margin: 14px 0 0; font-size: 1.3rem; }
 }
-.yws-abschnitt { padding: 44px 40px; }
+.yws-abschnitt { padding: 44px 0; }
+// Inhalt auf derselben Linie wie Logo und Menü: derselbe Behälter wie im Kopf
+.yws-ueber > .container { display: flex; flex-wrap: wrap; gap: 44px; align-items: center; }
 .yws-abschnitt-kacheln { padding-top: 0; }
 .yws-spuren { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px;
     > a { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: #fbe7b2; color: $yws-dunkel; }
@@ -506,9 +509,9 @@ body:has(.yws-start) .container-main { max-width: none; padding: 0; }
 .yws-neu { background: $yws-sand; }
 .yws-neu-raster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .yws-neu-karte { min-width: 0; .product-box { height: 100%; } }
-.yws-ueber { display: flex; flex-wrap: wrap; gap: 44px; align-items: center;
-    > img, > picture img { width: 420px; max-width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-    > div { flex: 1 1 300px; }
+.yws-ueber {
+    .container > img, .container > picture img { width: 420px; max-width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+    .container > div { flex: 1 1 300px; }
     p { max-width: 560px; white-space: pre-line; }
 }
 @media (max-width: 991px) {
@@ -519,11 +522,13 @@ body:has(.yws-start) .container-main { max-width: none; padding: 0; }
     .yws-held { height: 390px;
         &::before { width: 230px; height: 230px; }
     }
-    .yws-held-text { left: 16px; top: 26px; h1 { font-size: 38px; } p { margin-top: 8px; font-size: 1.1rem; } }
-    .yws-abschnitt { padding: 28px 16px; }
+    .yws-held-text { top: 26px; h1 { font-size: 38px; } p { margin-top: 8px; font-size: 1.1rem; } }
+    .yws-abschnitt { padding: 28px 0; }
+    .yws-start .container { padding-left: 16px; padding-right: 16px; }
     .yws-abschnitt-kacheln { padding-top: 0; }
-    .yws-spuren, .yws-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .yws-spuren { > a { padding: 14px; } b { font-size: 1.45rem; } }
+    .yws-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .yws-spuren { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; > a { padding: 12px 8px; } b { font-size: 1.2rem; line-height: 1.2; } }
+    .yws-massstab { display: none; }
     .yws-wagen { height: 46px; img { width: var(--schmal); } }
     .yws-kacheln span { padding: 11px 12px 13px; font-size: 1.2rem; }
     .yws-neu-raster { gap: 10px; }
@@ -532,9 +537,6 @@ body:has(.yws-start) .container-main { max-width: none; padding: 0; }
 // sehr schmale Geräte: eigener Ausschnitt mit der rechten Bildhälfte
 @media (max-width: 499px) {
     .yws-held img { width: max(100%, 390px); }
-}
-@media (max-width: 767px) {
-    .yws-spuren > a:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 // „Neu“ (neu eingestellt) neben „Gebraucht“ verwirrt; die Überschrift sagt es schon
 .yws-neu .badge-new, .yws-neu .badge-topseller { display: none; }

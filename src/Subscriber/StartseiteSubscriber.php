@@ -3,7 +3,9 @@
 namespace YwsEisenbahnTheme\Subscriber;
 
 use Shopware\Core\Content\Product\Aggregate\ProductVisibility\ProductVisibilityDefinition;
+use Shopware\Core\Content\Category\CategoryEntity;
 use Shopware\Core\Content\Product\ProductCollection;
+use Shopware\Core\Content\Product\SalesChannel\SalesChannelProductEntity;
 use Shopware\Core\Content\Product\SalesChannel\ProductAvailableFilter;
 use Shopware\Core\Framework\Adapter\Cache\CacheTagCollector;
 use Shopware\Core\Framework\DataAbstractionLayer\Cache\EntityCacheKeyGenerator;
@@ -26,9 +28,9 @@ class StartseiteSubscriber implements EventSubscriberInterface
 {
     /** ID => [Schlüssel, Maßstab, Wagenbreite am PC, am Handy] */
     private const SPUREN = [
-        '08f4a60d883b46668c6b1cc038039b14' => ['g', '1:22,5', 258, 130],
-        '7236a7dd4b4142169acea8a5fc938fc6' => ['h0', '1:87', 67, 34],
-        '22adf534a55943538fa161894e4b69f5' => ['n', '1:160', 36, 18],
+        '08f4a60d883b46668c6b1cc038039b14' => ['g', '1:22,5', 258, 88],
+        '7236a7dd4b4142169acea8a5fc938fc6' => ['h0', '1:87', 67, 23],
+        '22adf534a55943538fa161894e4b69f5' => ['n', '1:160', 36, 12],
     ];
 
     private const BEREICHE = [
@@ -39,6 +41,9 @@ class StartseiteSubscriber implements EventSubscriberInterface
     ];
 
     private const NEUE = 8;
+
+    /** so viele der neuesten Artikel kommen für die Auswahl in Frage */
+    private const AUSWAHL = 200;
 
     /** Wurzelkategorie „Modelleisenbahn“: die anderen Shops laden nichts zusätzlich */
     private const WURZEL = '9de3ef2f833a4836a16fb94c6585a083';
@@ -73,33 +78,85 @@ class StartseiteSubscriber implements EventSubscriberInterface
             }
         }
 
+        // Die Kacheln haben feste Bilder; hier zählt nur, ob es im Bereich etwas Lieferbares gibt
         $bereiche = [];
-        $gezeigt = [];
         foreach (self::BEREICHE as $id => $schluessel) {
-            if (!\in_array($id, $sichtbar, true)) {
-                continue;
+            if (\in_array($id, $sichtbar, true) && $this->neueste($context, 1, $id)->count() > 0) {
+                $bereiche[] = ['id' => $id, 'key' => $schluessel];
             }
-            // Kachelfoto: das Bild der Kategorie, sonst das des neuesten lieferbaren Artikels darin
-            $produkt = $this->neueste($context, 1, $id)->first();
-            if ($produkt === null) {
-                continue;
-            }
-            $gezeigt[] = $produkt->getId();
-            $bereiche[] = ['id' => $id, 'key' => $schluessel, 'bild' => $produkt->getCover()?->getMedia()];
         }
 
-        $neu = $this->neueste($context, self::NEUE);
+        $neu = $this->frisch($context);
 
         // Damit der Seiten-Cache verfällt, sobald einer dieser Artikel verkauft wird
-        $ids = [...array_values($neu->getIds()), ...$gezeigt];
-        if ($ids !== []) {
-            $this->cacheTags->addTag(...array_map(EntityCacheKeyGenerator::buildProductTag(...), $ids));
+        if ($neu->count() > 0) {
+            $this->cacheTags->addTag(...array_map(EntityCacheKeyGenerator::buildProductTag(...), array_values($neu->getIds())));
         }
 
         $event->getPage()->addExtension('ywsStart', new ArrayStruct(['spuren' => $spuren, 'bereiche' => $bereiche, 'neu' => $neu]));
     }
 
-    private function neueste(SalesChannelContext $context, int $anzahl, ?string $kategorie = null): ProductCollection
+    /**
+     * „Frisch eingetroffen“: die neuesten, aber höchstens zwei aus derselben untersten Kategorie,
+     * damit nicht eine Lieferung gleicher Teile alles füllt. Reicht das nicht, wird mit den nächsten aufgefüllt.
+     */
+    private function frisch(SalesChannelContext $context): ProductCollection
+    {
+        $gewaehlt = [];
+        $uebrig = [];
+        $zaehler = [];
+        foreach ($this->neueste($context, self::AUSWAHL, null, ['categories']) as $produkt) {
+            $unterste = $this->untersteKategorien($produkt);
+            $voll = array_filter($unterste, static fn (string $id) => ($zaehler[$id] ?? 0) >= 2);
+            if ($voll !== []) {
+                $uebrig[] = $produkt->getId();
+                continue;
+            }
+            foreach ($unterste as $id) {
+                $zaehler[$id] = ($zaehler[$id] ?? 0) + 1;
+            }
+            $gewaehlt[] = $produkt->getId();
+            if (\count($gewaehlt) === self::NEUE) {
+                break;
+            }
+        }
+        $ids = \array_slice([...$gewaehlt, ...$uebrig], 0, self::NEUE);
+        if ($ids === []) {
+            return new ProductCollection();
+        }
+
+        $criteria = new Criteria($ids);
+        foreach (['cover.media.thumbnails', 'properties', 'categories', 'deliveryTime'] as $verknuepfung) {
+            $criteria->addAssociation($verknuepfung);
+        }
+
+        /** @var ProductCollection $produkte */
+        $produkte = $this->produkte->search($criteria, $context)->getEntities();
+        $produkte->sortByIdArray($ids);
+
+        return $produkte;
+    }
+
+    /** @return list<string> die tiefsten Kategorien dieses Shops, in denen der Artikel liegt */
+    private function untersteKategorien(SalesChannelProductEntity $produkt): array
+    {
+        $kategorien = array_filter(
+            $produkt->getCategories()?->getElements() ?? [],
+            static fn (CategoryEntity $k) => str_contains((string) $k->getPath(), self::WURZEL),
+        );
+        if ($kategorien === []) {
+            return [];
+        }
+        $tiefe = max(array_map(static fn (CategoryEntity $k) => $k->getLevel(), $kategorien));
+
+        return array_values(array_map(
+            static fn (CategoryEntity $k) => $k->getId(),
+            array_filter($kategorien, static fn (CategoryEntity $k) => $k->getLevel() === $tiefe),
+        ));
+    }
+
+    /** @param list<string> $verknuepfungen */
+    private function neueste(SalesChannelContext $context, int $anzahl, ?string $kategorie = null, array $verknuepfungen = []): ProductCollection
     {
         $criteria = new Criteria();
         $criteria->setLimit($anzahl);
@@ -113,10 +170,9 @@ class StartseiteSubscriber implements EventSubscriberInterface
             $criteria->addFilter(new EqualsFilter('categoriesRo.id', $kategorie));
         }
         $criteria->addSorting(new FieldSorting('createdAt', FieldSorting::DESCENDING), new FieldSorting('productNumber', FieldSorting::DESCENDING));
-        $criteria->addAssociation('cover.media.thumbnails');
-        $criteria->addAssociation('properties');
-        $criteria->addAssociation('categories');
-        $criteria->addAssociation('deliveryTime');
+        foreach ($verknuepfungen as $verknuepfung) {
+            $criteria->addAssociation($verknuepfung);
+        }
 
         /** @var ProductCollection $treffer */
         $treffer = $this->produkte->search($criteria, $context)->getEntities();
