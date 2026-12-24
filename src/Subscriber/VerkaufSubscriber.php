@@ -2,6 +2,7 @@
 
 namespace YwsEisenbahnTheme\Subscriber;
 
+use Psr\Log\LoggerInterface;
 use Shopware\Core\Content\Product\Events\InvalidateProductCache;
 use Shopware\Core\Content\Product\Events\ProductBackInStockEvent;
 use Shopware\Core\Content\Product\Events\ProductNoLongerAvailableEvent;
@@ -14,8 +15,10 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 class VerkaufSubscriber implements EventSubscriberInterface
 {
-    public function __construct(private readonly EventDispatcherInterface $dispatcher)
-    {
+    public function __construct(
+        private readonly EventDispatcherInterface $dispatcher,
+        private readonly LoggerInterface $logger,
+    ) {
     }
 
     public static function getSubscribedEvents(): array
@@ -28,7 +31,16 @@ class VerkaufSubscriber implements EventSubscriberInterface
 
     public function leere(ProductNoLongerAvailableEvent|ProductBackInStockEvent $event): void
     {
-        // true: sofort leeren, nicht erst mit der geplanten Aufgabe
-        $this->dispatcher->dispatch(new InvalidateProductCache($event->getIds(), true));
+        // Das läuft mitten im Verkauf. Ein Fehler beim Leeren darf nie eine Bestellung abbrechen:
+        // dann zeigt eine Seite den Artikel etwas länger, mehr nicht.
+        try {
+            // true: sofort leeren, nicht erst mit der geplanten Aufgabe
+            $this->dispatcher->dispatch(new InvalidateProductCache($event->getIds(), true));
+        } catch (\Throwable $fehler) {
+            $this->logger->error('YwsEisenbahnTheme: Cache nach Bestandsänderung nicht geleert.', [
+                'artikel' => $event->getIds(),
+                'exception' => $fehler,
+            ]);
+        }
     }
 }

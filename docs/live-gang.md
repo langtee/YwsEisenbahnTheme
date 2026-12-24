@@ -1,4 +1,4 @@
-# Live-Gang Redesign Eisenbahn-Shop (YwsEisenbahnTheme 1.0.0)
+# Live-Gang Redesign Eisenbahn-Shop (YwsEisenbahnTheme 1.0.1)
 
 Für mStudio: Shopware 6.7.17.1, PHP 8.4, ohne DDEV. Shop-Ordner: `~/html/puppen-kunterbunt`
 (dort liegen alle drei Verkaufskanäle). Nur das Theme, **nicht** die Lagerplatz-App.
@@ -7,22 +7,39 @@ Für mStudio: Shopware 6.7.17.1, PHP 8.4, ohne DDEV. Shop-Ordner: `~/html/puppen
 Passt etwas nicht: **STOPP**, nichts weiter ausführen, Ausgabe in den Chat.
 Jeder Block setzt seine Variablen selbst, eine neue SSH-Sitzung schadet also nicht.
 Ruhige Uhrzeit wählen; ab Schritt 7 sehen Kunden das neue Aussehen.
+**Startet nach Schritt 4 oder später ein Shop oder `bin/console` nicht mehr: sofort Abschnitt 11 (Notfall).**
 
-## 0. Paket hochladen (auf dem Mac)
+## 0. Paket hochladen (auf der Test-VM)
 
-`<ssh-ziel>` ist der SSH-Zugang aus mStudio.
+Der Schlüssel liegt auf der Test-VM, das Paket auch (`~/yws-livegang/1.0.1`). Zuerst auf dem Mac
+anmelden (`ssh shopware-vm`), dann dort:
+
+In die zwei Platzhalter gehören die Werte aus dem Block „Live-Themes kopieren“ vom 24.12.
+(SSH-Ziel und Fingerabdruck `SHA256:…`). Der Block sucht damit die Schlüsseldatei; der Schlüssel
+selbst wird nie angezeigt.
 
 ```bash
-cd ~/projekte/YwsEisenbahnTheme/paket && ssh <ssh-ziel> 'mkdir -p ~/yws-livegang && test ! -e ~/yws-livegang/1.0.0' && scp -r 1.0.0 <ssh-ziel>:yws-livegang/
+ZIEL='<ssh-ziel>'; FP='<fingerabdruck>'
+(
+KEY=''
+for f in ~/.ssh/*; do
+  case "$f" in *.pub) continue;; esac
+  ssh-keygen -lf "$f" 2>/dev/null | grep -qF "$FP" && KEY="$f"
+done
+[ -n "$KEY" ] || { echo "Kein passender Schlüssel gefunden"; exit 1; }
+cd ~/yws-livegang && ssh -i "$KEY" -o IdentitiesOnly=yes "$ZIEL" 'mkdir -p ~/yws-livegang && test ! -e ~/yws-livegang/1.0.1' \
+ && scp -i "$KEY" -o IdentitiesOnly=yes -r 1.0.1 "$ZIEL:yws-livegang/"
+)
 ```
 
-Erwartet: sechs Dateien werden übertragen. Abbruch: Ordner gibt es schon oder Übertragung bricht ab.
+Erwartet: sechs Dateien werden übertragen. **STOPP**, wenn kein Schlüssel gefunden wird, der Ordner
+dort schon existiert oder die Übertragung abbricht. Ab Schritt 1 alles auf dem Live-Server (mStudio).
 
 ## 1. Vorprüfung (liest nur)
 
 <!-- probe:1 -->
 ```bash
-cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.0
+cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.1
 (cd $A && sha256sum -c SHA256SUMS)
 php $A/werkzeug.php pruefen
 (cd custom/plugins && sha256sum -c --quiet $A/alte-themes.sha256 && echo "Alte Themes: Inhalt unverändert")
@@ -50,7 +67,7 @@ Zusätzlich vorher in mStudio eine Projektsicherung anlegen.
 
 <!-- probe:2 -->
 ```bash
-cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.0 && S=~/yws-livegang/sicherung-$(date +%Y%m%d-%H%M)
+cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.1 && S=~/yws-livegang/sicherung-$(date +%Y%m%d-%H%M)
 mkdir "$S" && chmod 700 "$S" \
  && php $A/werkzeug.php sichern "$S/datenbank.sql.gz" \
  && tar -czf "$S/plugins.tar.gz" custom/plugins && echo "Plugin-Ordner gesichert: $(tar -tzf "$S/plugins.tar.gz" | wc -l) Einträge" \
@@ -65,8 +82,9 @@ nicht herunterladen und weitergeben, nach erfolgreichem Live-Gang löschen.
 
 <!-- probe:3 -->
 ```bash
-cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.0
-test ! -e custom/plugins/YwsEisenbahnTheme && unzip -n -q $A/YwsEisenbahnTheme-1.0.0.zip -d custom/plugins \
+umask 022
+cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.1
+test ! -e custom/plugins/YwsEisenbahnTheme && unzip -n -q $A/YwsEisenbahnTheme-1.0.1.zip -d custom/plugins \
  && echo "Entpackt: $(find custom/plugins/YwsEisenbahnTheme -type f | wc -l) Dateien" || echo "STOPP"
 ```
 
@@ -78,14 +96,16 @@ Die Shops sehen dabei noch gleich aus (siehe „Was schon beim Aktivieren wirkt�
 
 <!-- probe:4 -->
 ```bash
-cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.0
-bin/console plugin:refresh && bin/console plugin:install --activate YwsEisenbahnTheme && bin/console cache:clear \
- && php $A/werkzeug.php stand
+umask 022
+cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.1
+bin/console plugin:refresh && bin/console plugin:install --activate YwsEisenbahnTheme \
+ && bin/console cache:clear && bin/console cache:clear:http && php $A/werkzeug.php stand
 ```
 
 Erwartet: `[OK] … installed 1 plugin(s).` oder ähnlich, `Cache … successfully cleared`, und die
 Theme-Zeilen **genau wie vorher** (Eisenbahn weiter `Eisenbahn`).
 **STOPP** bei Fehlermeldung oder geänderter Zuweisung. Danach die drei Shops kurz aufrufen: unverändert.
+Startet ein Shop oder `bin/console` nicht: **Abschnitt 11 (Notfall).**
 
 ## 5. Logo
 
@@ -97,30 +117,24 @@ cd ~/html/puppen-kunterbunt && bin/console yws-eisenbahn:logo && bin/console cac
 Erwartet: `[OK] Logo und Favicon sind beim Theme eingetragen.` und `Cache … cleared`.
 **STOPP** bei Fehlermeldung.
 
-## 6. Einstellungen (in der Verwaltung, nicht per Befehl)
+## 6. Theme-Einstellungen (in der Verwaltung, vor dem Zuweisen)
 
-1. **Inhalte > Themes > Theme Eisenbahn (neu):** Adressen der Schwestershops prüfen, Urlaubshinweis
-   **aus**, Kachelbilder und Ladenfoto leer lassen (eingebaute Bilder). Nur speichern, **nicht** zuweisen.
-2. **Einstellungen > Produkte > Sortier-Optionen:** bei jeder aktiven Option das Kriterium „Verfügbar“,
-   absteigend, Priorität 100 ergänzen. Vorher die bisherigen Kriterien abfotografieren.
-3. **Kataloge > Eigenschaften:** bei „Karton“, „Orginalkarton“, „Analog / Digital“ den Haken
-   „Filterbar“ entfernen.
-
-Punkt 2 und 3 wirken **sofort und in allen drei Shops**. Abbruch: Lässt sich eine Sortierung nicht
-bearbeiten, so lassen und notieren; das hält den Live-Gang nicht auf.
+**Inhalte > Themes > Theme Eisenbahn (neu):** Adressen der Schwestershops prüfen, Urlaubshinweis
+**aus**, Kachelbilder und Ladenfoto leer lassen (eingebaute Bilder). Nur speichern, **nicht** zuweisen.
 
 ## 7. Zuweisen – nur an den Eisenbahn-Kanal
 
 <!-- probe:7 -->
 ```bash
-cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.0
+umask 022
+cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.1
 KANAL=$(php $A/werkzeug.php kanal) && bin/console theme:change YwsEisenbahnTheme --sales-channel="$KANAL" --sync \
- && bin/console cache:clear && php $A/werkzeug.php stand
+ && bin/console cache:clear && bin/console cache:clear:http && php $A/werkzeug.php stand
 ```
 
 Erwartet: Meldung, dass das Theme für den Kanal gesetzt und übersetzt wird, `Cache … cleared`, und in
 der Liste **nur** beim Kanal Eisenbahn `YwsEisenbahnTheme`; die beiden anderen wie vorher.
-**STOPP und Rückweg A**, wenn eine Fehlermeldung kommt oder ein anderer Kanal betroffen ist.
+**STOPP und Rückweg A (Abschnitt 10)**, wenn eine Fehlermeldung kommt oder ein anderer Kanal betroffen ist.
 
 Nie `--all` und nie `theme:change` ohne `--sales-channel` verwenden.
 
@@ -131,7 +145,7 @@ Jeweils am **PC** und am **Handy**, im privaten Fenster. Nichts bestellen.
 | Prüfen | Gut, wenn |
 | --- | --- |
 | Startseite | Bild, drei Spuren, vier Bereiche, „Frisch eingetroffen“ mit Fotos, Logo oben |
-| Kategorie und Filter | Karten mit Foto und Preis, Filter wirkt, „Verkauft“ steht hinten |
+| Kategorie und Filter | Karten mit Foto und Preis, Filter wirkt, Reiter der Unterkategorien |
 | Suche | Vorschläge beim Tippen, Treffer |
 | Artikelseite | Fotos, Preis, Zustandsangaben, Warenkorb-Knopf, PayPal-Knopf (falls bisher da) |
 | Warenkorb | hineinlegen, Menge ändern, entfernen; Steuer wie bisher; PayPal-Knopf |
@@ -144,15 +158,35 @@ Jeweils am **PC** und am **Handy**, im privaten Fenster. Nichts bestellen.
 Zum Schluss 1–2 Tage beobachten: erster echter Verkauf verschwindet von der Startseite; Mail des
 Wächters über das neue Plugin ist erwartet.
 
-## 9. Rückweg
+## 9. Sortierung und Filter (erst nach bestandener Prüfung)
+
+In der Verwaltung. **Beides wirkt sofort und in allen drei Shops.**
+
+1. **Einstellungen > Produkte > Sortier-Optionen:** bei jeder aktiven Option das Kriterium „Verfügbar“,
+   absteigend, Priorität 100 ergänzen. Vorher die bisherigen Kriterien abfotografieren.
+2. **Kataloge > Eigenschaften:** bei „Karton“, „Orginalkarton“, „Analog / Digital“ den Haken
+   „Filterbar“ entfernen.
+
+Danach:
+
+```bash
+cd ~/html/puppen-kunterbunt && bin/console cache:clear && bin/console cache:clear:http
+```
+
+Prüfen: in allen drei Shops eine Kategorie öffnen und sortieren; im Eisenbahn-Shop steht „Verkauft“
+hinten und die drei Filter sind weg. Lässt sich eine Sortierung nicht bearbeiten, so lassen und
+notieren; das hält den Live-Gang nicht auf.
+
+## 10. Rückweg
 
 ### A. Altes Aussehen zurück (wenige Minuten, reicht fast immer)
 
-<!-- probe:9a -->
+<!-- probe:10a -->
 ```bash
-cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.0
+umask 022
+cd ~/html/puppen-kunterbunt && A=~/yws-livegang/1.0.1
 KANAL=$(php $A/werkzeug.php kanal) && bin/console theme:change Eisenbahn --sales-channel="$KANAL" --sync \
- && bin/console cache:clear && php $A/werkzeug.php stand
+ && bin/console cache:clear && bin/console cache:clear:http && php $A/werkzeug.php stand
 ```
 
 Erwartet: beim Kanal Eisenbahn wieder `Eisenbahn`. Das neue Plugin bleibt installiert, ohne Wirkung
@@ -160,19 +194,58 @@ auf das Aussehen.
 
 ### B. Plugin ganz entfernen (nur nach A)
 
-<!-- probe:9b -->
+<!-- probe:10b -->
 ```bash
 cd ~/html/puppen-kunterbunt && S=$(ls -d ~/yws-livegang/sicherung-* | tail -1)
 bin/console plugin:uninstall YwsEisenbahnTheme --clearCache \
  && test ! -e "$S/YwsEisenbahnTheme-entfernt" && mv custom/plugins/YwsEisenbahnTheme "$S/YwsEisenbahnTheme-entfernt" \
- && bin/console plugin:refresh && bin/console cache:clear && php ~/yws-livegang/1.0.0/werkzeug.php stand
+ && bin/console plugin:refresh && bin/console cache:clear && bin/console cache:clear:http \
+ && php ~/yws-livegang/1.0.1/werkzeug.php stand
 ```
 
 Erwartet: `[OK]`, je Kanal das alte Theme. Die Logo-Dateien bleiben in der Medienverwaltung (harmlos).
-Sortierung und Filter aus Schritt 6 bei Bedarf in der Verwaltung zurückstellen.
+Sortierung und Filter aus Schritt 9 bei Bedarf in der Verwaltung zurückstellen.
 
 **Datenbank-Sicherung nicht einfach zurückspielen:** alle Bestellungen seit der Sicherung wären weg.
 Das ist nur für den Notfall, dann vorher besprechen.
+
+## 11. Notfall: Ein Shop oder `bin/console` startet nicht mehr
+
+Ursache ist dann das neue Plugin. Die Blöcke nacheinander; nach jedem die drei Shops aufrufen.
+
+### N1. Plugin-Ordner beiseiteschieben (braucht kein funktionierendes Shopware)
+
+Shopware übergeht ein Plugin, dessen Ordner fehlt. Der Zwischenspeicher in `var/cache` wird dabei
+gelöscht; er entsteht beim nächsten Aufruf neu.
+
+<!-- probe:n1 -->
+```bash
+umask 022
+cd ~/html/puppen-kunterbunt && N=~/yws-livegang/notfall-$(date +%Y%m%d-%H%M%S)
+mkdir -p "$N" && mv custom/plugins/YwsEisenbahnTheme "$N/" && rm -rf var/cache/prod_* \
+ && bin/console cache:clear && bin/console cache:clear:http && php ~/yws-livegang/1.0.1/werkzeug.php stand
+```
+
+Erwartet: zweimal ohne Fehler, je Kanal eine Zeile, die Shops laufen wieder.
+
+### N2. War das neue Theme schon zugewiesen: altes zurücksetzen
+
+Steht in der Liste beim Kanal Eisenbahn `YwsEisenbahnTheme`, jetzt **Rückweg A** (Abschnitt 10).
+
+### N3. Nur wenn die Shops nach N1 immer noch nicht laufen
+
+Schaltet das Plugin direkt in der Datenbank ab, ohne Shopware zu starten.
+
+<!-- probe:n3 -->
+```bash
+cd ~/html/puppen-kunterbunt && php ~/yws-livegang/1.0.1/werkzeug.php notaus \
+ && rm -rf var/cache/prod_* && bin/console cache:clear && bin/console cache:clear:http
+```
+
+Läuft es dann immer noch nicht: **STOPP**, Fehlermeldung in den Chat; die Ursache liegt woanders.
+
+Danach nicht weitermachen. Die Plugin-Zeile bleibt in der Verwaltung stehen; das ist harmlos, bis eine
+korrigierte Fassung kommt.
 
 ---
 
@@ -180,7 +253,7 @@ Das ist nur für den Notfall, dann vorher besprechen.
 
 `bin/paket.sh` baut aus dem committeten Stand `paket/<Version>/` (nicht im Git): ZIP (nur `composer.json`
 und `src/`), `SHA256SUMS`, `werkzeug.php`, `eigenschaften.txt`, `alte-themes.sha256`.
-Version 1.0.0: `YwsEisenbahnTheme-1.0.0.zip`,
+Version 1.0.0: `YwsEisenbahnTheme-1.0.1.zip`,
 SHA256 `ff2425ef0cc3cb36a61f55232a9ce04b72ab9f3a2302c2af6273b2267ac74335`.
 
 ## Was schon beim Aktivieren wirkt (Schritt 4, vor dem Zuweisen)

@@ -1,7 +1,8 @@
 <?php declare(strict_types=1);
 /**
- * Hilfe für den Live-Gang. Im Shop-Ordner ausführen: php <Ablage>/werkzeug.php <pruefen|stand|kanal|sichern>
+ * Hilfe für den Live-Gang. Im Shop-Ordner ausführen: php <Ablage>/werkzeug.php <pruefen|stand|kanal|sichern|notaus>
  * pruefen, stand, kanal lesen nur. sichern legt eine neue Datei an und überschreibt nie.
+ * notaus ändert genau ein Feld: das Plugin YwsEisenbahnTheme wird in der Datenbank abgeschaltet.
  * Das Datenbank-Passwort wird nirgends ausgegeben.
  */
 const WURZEL = '9de3ef2f833a4836a16fb94c6585a083';
@@ -59,6 +60,11 @@ if ($befehl === 'sichern') {
 }
 
 $db = new PDO("mysql:host=$host;port=$port;dbname=$name;charset=utf8mb4", $user, $pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+if ($befehl === 'notaus') {
+    $n = $db->exec("UPDATE plugin SET active = 0 WHERE name = 'YwsEisenbahnTheme' AND active = 1");
+    echo $n === 1 ? "Plugin YwsEisenbahnTheme ist abgeschaltet.\n" : "Nichts geändert: Plugin war nicht aktiv.\n";
+    exit(0);
+}
 $db->exec('SET SESSION TRANSACTION READ ONLY');
 $q = static function (string $sql, array $p = []) use ($db): array {
     $s = $db->prepare($sql);
@@ -90,7 +96,7 @@ if ($befehl === 'stand') {
     exit(0);
 }
 if ($befehl !== 'pruefen') {
-    exit("Aufruf: php werkzeug.php <pruefen|stand|kanal|sichern DATEI>\n");
+    exit("Aufruf: php werkzeug.php <pruefen|stand|kanal|sichern DATEI|notaus>\n");
 }
 
 echo "== Versionen\n";

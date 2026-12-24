@@ -7,12 +7,14 @@ use Shopware\Core\Content\Category\Tree\TreeItem;
 use Shopware\Core\Content\Product\Events\ProductListingCriteriaEvent;
 use Shopware\Core\Content\Product\Events\ProductSearchCriteriaEvent;
 use Shopware\Core\Framework\Struct\ArrayStruct;
+use Shopware\Core\System\SalesChannel\SalesChannelContext;
 use Shopware\Storefront\Page\Navigation\NavigationPageLoadedEvent;
 use Shopware\Storefront\Page\Product\ProductPageCriteriaEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 
 /**
  * Liefert, was Produktkarte und Kategoriekopf brauchen und Shopware nicht von selbst mitlädt.
+ * Nur im Kanal mit der Wurzel „Modelleisenbahn“: die anderen Shops laden nichts zusätzlich.
  */
 class KategorieSubscriber implements EventSubscriberInterface
 {
@@ -32,6 +34,9 @@ class KategorieSubscriber implements EventSubscriberInterface
 
     public function ladeKartendaten(ProductListingCriteriaEvent $event): void
     {
+        if (!$this->istEisenbahn($event->getSalesChannelContext())) {
+            return;
+        }
         // Eigenschaften für die Merkmale, Kategorien für „Ähnliche ansehen“
         $event->getCriteria()->addAssociation('properties');
         $event->getCriteria()->addAssociation('categories');
@@ -39,6 +44,9 @@ class KategorieSubscriber implements EventSubscriberInterface
 
     public function ladeArtikeldaten(ProductPageCriteriaEvent $event): void
     {
+        if (!$this->istEisenbahn($event->getSalesChannelContext())) {
+            return;
+        }
         $event->getCriteria()->addAssociation('categories');
     }
 
@@ -49,7 +57,7 @@ class KategorieSubscriber implements EventSubscriberInterface
     {
         $context = $event->getSalesChannelContext();
         $kategorie = $event->getPage()->getCategory();
-        if ($kategorie === null || $kategorie->getId() === $context->getSalesChannel()->getNavigationCategoryId()) {
+        if (!$this->istEisenbahn($context) || $kategorie === null || $kategorie->getId() === StartseiteSubscriber::WURZEL) {
             return;
         }
 
@@ -59,6 +67,11 @@ class KategorieSubscriber implements EventSubscriberInterface
         }
 
         $event->getPage()->addExtension('ywsReiter', new ArrayStruct(['liste' => $reiter]));
+    }
+
+    private function istEisenbahn(SalesChannelContext $context): bool
+    {
+        return $context->getSalesChannel()->getNavigationCategoryId() === StartseiteSubscriber::WURZEL;
     }
 
     private function kinder(string $aktiv, string $wurzel, NavigationPageLoadedEvent $event): array

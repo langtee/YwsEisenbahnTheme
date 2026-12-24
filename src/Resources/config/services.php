@@ -29,6 +29,6 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.event_subscriber');
 
     $container->services()->set(VerkaufSubscriber::class)
-        ->args([service('event_dispatcher')])
+        ->args([service('event_dispatcher'), service('logger')])
         ->tag('kernel.event_subscriber');
 };

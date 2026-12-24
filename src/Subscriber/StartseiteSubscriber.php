@@ -46,7 +46,7 @@ class StartseiteSubscriber implements EventSubscriberInterface
     private const AUSWAHL = 200;
 
     /** Wurzelkategorie „Modelleisenbahn“: die anderen Shops laden nichts zusätzlich */
-    private const WURZEL = '9de3ef2f833a4836a16fb94c6585a083';
+    public const WURZEL = '9de3ef2f833a4836a16fb94c6585a083';
 
     public function __construct(
         private readonly SalesChannelRepository $produkte,
