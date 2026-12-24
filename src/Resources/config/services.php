@@ -7,6 +7,7 @@ use Shopware\Core\Content\Category\Service\NavigationLoader;
 use YwsEisenbahnTheme\Command\LogoSetzenCommand;
 use YwsEisenbahnTheme\Subscriber\KategorieSubscriber;
 use YwsEisenbahnTheme\Subscriber\StartseiteSubscriber;
+use YwsEisenbahnTheme\Subscriber\VerkaufSubscriber;
 use Shopware\Core\Framework\Adapter\Cache\CacheTagCollector;
 use YwsEisenbahnTheme\Twig\ProduktExtension;
 
@@ -25,5 +26,9 @@ return static function (ContainerConfigurator $container): void {
 
     $container->services()->set(StartseiteSubscriber::class)
         ->args([service('sales_channel.product.repository'), service('category.repository'), service(CacheTagCollector::class)])
+        ->tag('kernel.event_subscriber');
+
+    $container->services()->set(VerkaufSubscriber::class)
+        ->args([service('event_dispatcher')])
         ->tag('kernel.event_subscriber');
 };
