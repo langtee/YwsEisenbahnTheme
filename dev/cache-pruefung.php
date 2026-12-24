@@ -27,6 +27,7 @@ $wurzel = dirname(__DIR__, 4);
 require_once $wurzel . '/vendor/autoload_runtime.php';
 
 return static function (array &$context) use ($wurzel) {
+    ob_start(); // Ausgaben erst am Ende: sonst kann die nächste Seite keine Sitzung beginnen
     $classLoader = require $wurzel . '/vendor/autoload.php';
     $db = Kernel::getConnection();
     $kernel = KernelFactory::create(environment: 'prod', debug: false, classLoader: $classLoader, pluginLoader: new DbalKernelPluginLoader($classLoader, null, $db));
