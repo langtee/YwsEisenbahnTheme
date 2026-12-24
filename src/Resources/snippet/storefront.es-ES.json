@@ -47,6 +47,30 @@
             "question": "¿Preguntas sobre este artículo?",
             "phone": "Teléfono",
             "phoneNumber": "+49 7681 25 445"
+        },
+        "start": {
+            "title": "Trenes antiguos para nuevos viajes",
+            "subtitle": "Locomotoras, vagones y accesorios usados de G a Z",
+            "heroAlt": "Maqueta de una locomotora de vapor negra de la serie 89 sobre la vía",
+            "gaugeTitle": "¿Qué escala utiliza?",
+            "scale": "Proporción",
+            "gauge": {
+                "g": "Escala G",
+                "h0": "Escala H0",
+                "n": "Escala N"
+            },
+            "area": {
+                "track": "Material de vía",
+                "accessories": "Accesorios",
+                "steam": "Máquinas de vapor",
+                "catalogs": "Catálogos y libros"
+            },
+            "newTitle": "Recién llegados",
+            "about": {
+                "title": "Quién está detrás de la tienda",
+                "text": "",
+                "link": "Enviar un mensaje"
+            }
         }
     }
 }

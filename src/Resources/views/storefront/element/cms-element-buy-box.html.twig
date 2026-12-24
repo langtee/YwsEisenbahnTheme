@@ -10,6 +10,11 @@
             </ul>
         {% endif %}
         <h1 class="product-detail-name">{{ ywsArtikel.translated.name }}</h1>
+        {# Kurze Titel wie „Märklin 36242“: derselbe Anfang der Beschreibung wie auf der Karte #}
+        {% if ywsArtikel.translated.name|length < 25 %}
+            {% set ywsKurz = ywsArtikel.translated.description|yws_kurztext(ywsArtikel.translated.name) %}
+            {% if ywsKurz %}<p class="yws-kurztext yws-kurztext-gross">{{ ywsKurz }}</p>{% endif %}
+        {% endif %}
 
         {{ parent() }}
 

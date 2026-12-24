@@ -6,6 +6,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Shopware\Core\Content\Category\Service\NavigationLoader;
 use YwsEisenbahnTheme\Command\LogoSetzenCommand;
 use YwsEisenbahnTheme\Subscriber\KategorieSubscriber;
+use YwsEisenbahnTheme\Subscriber\StartseiteSubscriber;
+use Shopware\Core\Framework\Adapter\Cache\CacheTagCollector;
 use YwsEisenbahnTheme\Twig\ProduktExtension;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
@@ -20,4 +22,8 @@ return static function (ContainerConfigurator $container): void {
         ->tag('kernel.event_subscriber');
 
     $container->services()->set(ProduktExtension::class)->tag('twig.extension');
+
+    $container->services()->set(StartseiteSubscriber::class)
+        ->args([service('sales_channel.product.repository'), service('category.repository'), service(CacheTagCollector::class)])
+        ->tag('kernel.event_subscriber');
 };

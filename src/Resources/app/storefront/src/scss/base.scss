@@ -465,3 +465,76 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
     .list-price-badge { align-self: center; position: static; margin: 0; }
 }
 .list-price-badge, .badge-discount { border-radius: 0 !important; }
+
+.yws-kurztext-gross { margin: 0 0 14px; font-size: 1.15rem; }
+.yws-artikelkopf .product-detail-name:has(+ .yws-kurztext-gross) { margin-bottom: 6px; }
+
+// ---------- Etappe 4: Startseite ----------
+body:has(.yws-start) .container-main { max-width: none; padding: 0; }
+.yws-start {
+    h2 { margin: 0 0 22px; font-size: 2.5rem; line-height: 1.1; color: $yws-bordeaux; }
+    a { text-decoration: none; }
+}
+.yws-held {
+    position: relative;
+    overflow: hidden;
+    height: 500px;
+    background: $yws-gelb;
+
+    &::before { content: ''; position: absolute; right: 11%; bottom: 44px; width: 420px; height: 420px; border-radius: 50%; background: #fff0bd; }
+    img { position: absolute; right: 0; bottom: 0; width: max(100%, min(1500px, 117vw), 760px); max-width: none; height: auto; }
+}
+.yws-held-text {
+    position: absolute; left: 40px; top: 56px; right: 16px; max-width: 500px;
+
+    h1 { margin: 0; font-size: clamp(40px, 5vw, 60px); line-height: 1.04; color: $yws-bordeaux; text-wrap: balance; }
+    p { margin: 14px 0 0; font-size: 1.3rem; }
+}
+.yws-abschnitt { padding: 44px 40px; }
+.yws-abschnitt-kacheln { padding-top: 0; }
+.yws-spuren { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px;
+    > a { display: flex; flex-direction: column; gap: 10px; padding: 20px; background: #fbe7b2; color: $yws-dunkel; }
+    b { font-family: 'Yeseva One', Georgia, serif; font-weight: 400; font-size: 1.7rem; color: $yws-bordeaux; }
+}
+.yws-wagen { display: flex; align-items: flex-end; height: 88px; img { width: var(--breit); max-width: 100%; height: auto; } }
+.yws-kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px;
+    > a { display: flex; flex-direction: column; background: $yws-bordeaux; color: $yws-creme; }
+    > a:nth-child(even) { background: $yws-petrol; }
+    img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; background: #fff; }
+    span { padding: 15px 18px 18px; font-family: 'Yeseva One', Georgia, serif; font-size: 1.6rem; line-height: 1.15; overflow-wrap: break-word; hyphens: auto; }
+}
+.yws-neu { background: $yws-sand; }
+.yws-neu-raster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.yws-neu-karte { min-width: 0; .product-box { height: 100%; } }
+.yws-ueber { display: flex; flex-wrap: wrap; gap: 44px; align-items: center;
+    > img, > picture img { width: 420px; max-width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+    > div { flex: 1 1 300px; }
+    p { max-width: 560px; white-space: pre-line; }
+}
+@media (max-width: 991px) {
+    .yws-neu-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+    .yws-start h2 { margin-bottom: 14px; font-size: 1.75rem; }
+    .yws-held { height: 390px;
+        &::before { width: 230px; height: 230px; }
+    }
+    .yws-held-text { left: 16px; top: 26px; h1 { font-size: 38px; } p { margin-top: 8px; font-size: 1.1rem; } }
+    .yws-abschnitt { padding: 28px 16px; }
+    .yws-abschnitt-kacheln { padding-top: 0; }
+    .yws-spuren, .yws-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .yws-spuren { > a { padding: 14px; } b { font-size: 1.45rem; } }
+    .yws-wagen { height: 46px; img { width: var(--schmal); } }
+    .yws-kacheln span { padding: 11px 12px 13px; font-size: 1.2rem; }
+    .yws-neu-raster { gap: 10px; }
+    .yws-neu-karte:nth-child(n+5) { display: none; }
+}
+// sehr schmale Geräte: eigener Ausschnitt mit der rechten Bildhälfte
+@media (max-width: 499px) {
+    .yws-held img { width: max(100%, 390px); }
+}
+@media (max-width: 767px) {
+    .yws-spuren > a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+// „Neu“ (neu eingestellt) neben „Gebraucht“ verwirrt; die Überschrift sagt es schon
+.yws-neu .badge-new, .yws-neu .badge-topseller { display: none; }

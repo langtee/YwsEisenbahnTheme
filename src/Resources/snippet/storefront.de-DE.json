@@ -47,6 +47,30 @@
             "question": "Frage zu diesem Artikel?",
             "phone": "Telefon",
             "phoneNumber": "07681 25 445"
+        },
+        "start": {
+            "title": "Alte Bahnen für neue Fahrten",
+            "subtitle": "Gebrauchte Loks, Wagen und Zubehör von G bis Z",
+            "heroAlt": "Modell einer schwarzen Dampflok der Baureihe 89 auf dem Gleis",
+            "gaugeTitle": "Welche Spur fahren Sie?",
+            "scale": "Maßstab",
+            "gauge": {
+                "g": "Spur G",
+                "h0": "Spur H0",
+                "n": "Spur N"
+            },
+            "area": {
+                "track": "Gleismaterial",
+                "accessories": "Zubehör",
+                "steam": "Dampfmaschinen",
+                "catalogs": "Kataloge und Bücher"
+            },
+            "newTitle": "Frisch eingetroffen",
+            "about": {
+                "title": "Wer hinter dem Shop steht",
+                "text": "",
+                "link": "Nachricht schreiben"
+            }
         }
     }
 }

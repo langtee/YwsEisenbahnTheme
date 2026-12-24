@@ -1,0 +1,20 @@
+{% sw_extends '@Storefront/storefront/page/content/index.html.twig' %}
+
+{# Nur die Startseite bekommt den eigenen Aufbau; alle anderen Kategorien bleiben, wie sie sind #}
+{% set ywsStart = page.extensions.ywsStart|default(null) %}
+
+{% block base_body_skip_to_content %}
+    {# auf der Startseite gibt es weder Filter noch Artikelliste, zu denen man springen könnte #}
+    {% if ywsStart %}{% set page = { landingPage: null, cmsPage: null } %}{% endif %}
+    {{ parent() }}
+{% endblock %}
+
+{% block cms_breadcrumb %}{% if not ywsStart %}{{ parent() }}{% endif %}{% endblock %}
+
+{% block cms_content %}
+    {% if ywsStart %}
+        {% sw_include '@YwsEisenbahnTheme/storefront/page/yws/start.html.twig' with { start: ywsStart } %}
+    {% else %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}

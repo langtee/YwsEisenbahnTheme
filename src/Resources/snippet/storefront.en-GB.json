@@ -47,6 +47,30 @@
             "question": "Questions about this item?",
             "phone": "Phone",
             "phoneNumber": "+49 7681 25 445"
+        },
+        "start": {
+            "title": "Old railways for new journeys",
+            "subtitle": "Used locomotives, wagons and accessories from G to Z",
+            "heroAlt": "Model of a black class 89 steam locomotive on the track",
+            "gaugeTitle": "Which gauge do you run?",
+            "scale": "Scale",
+            "gauge": {
+                "g": "G gauge",
+                "h0": "H0 gauge",
+                "n": "N gauge"
+            },
+            "area": {
+                "track": "Track material",
+                "accessories": "Accessories",
+                "steam": "Steam engines",
+                "catalogs": "Catalogues and books"
+            },
+            "newTitle": "Just arrived",
+            "about": {
+                "title": "Who is behind the shop",
+                "text": "",
+                "link": "Send a message"
+            }
         }
     }
 }

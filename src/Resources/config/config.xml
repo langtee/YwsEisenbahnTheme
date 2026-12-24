@@ -37,4 +37,13 @@
             <defaultValue>https://www.puppen-kunterbunt.de</defaultValue>
         </input-field>
     </card>
+    <card>
+        <title>Home page</title>
+        <title lang="de-DE">Startseite</title>
+        <component name="sw-media-field">
+            <name>ladenfoto</name>
+            <label>Shop photo (shown only together with the text)</label>
+            <label lang="de-DE">Ladenfoto (erscheint nur zusammen mit dem Text)</label>
+        </component>
+    </card>
 </config>
