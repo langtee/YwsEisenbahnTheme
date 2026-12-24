@@ -4,3 +4,13 @@
 {% block component_product_description_title %}
     <h2 class="product-detail-description-title">{{ 'detail.tabsDescription'|trans|sw_sanitize }}</h2>
 {% endblock %}
+
+{# Hineinkopierte Texte bringen eigene <h1> mit; die Seite soll genau eine Hauptüberschrift haben #}
+{% block component_product_description_content_text %}
+    <div class="product-detail-description-text"
+         {% if not feature('JSON_LD_DATA') %}
+         itemprop="description"
+         {% endif %}>
+        {{ product.translated.description|replace({'<h1': '<h2', '</h1>': '</h2>', '<H1': '<h2', '</H1>': '</h2>'})|raw }}
+    </div>
+{% endblock %}
