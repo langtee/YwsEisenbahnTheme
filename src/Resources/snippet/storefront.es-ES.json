@@ -1,0 +1,19 @@
+{
+    "ywsTheme": {
+        "header": {
+            "sisterShops": "También de nosotros:",
+            "and": "y",
+            "cars": "Modelos de coches",
+            "dolls": "Muñecas de colección",
+            "account": "Cuenta",
+            "cart": "Cesta",
+            "search": "Buscar"
+        },
+        "holiday": {
+            "range": "Estamos de vacaciones del %von% al %bis%.",
+            "general": "Estamos de vacaciones.",
+            "text": "No estamos disponibles por teléfono. Puede seguir haciendo pedidos; los tramitaremos después de las vacaciones. Gracias por su comprensión.",
+            "sign": "Su equipo de Modelleisenbahn Langner"
+        }
+    }
+}

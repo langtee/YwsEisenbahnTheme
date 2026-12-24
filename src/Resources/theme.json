@@ -1,0 +1,12 @@
+{
+    "name": "YwsEisenbahnTheme",
+    "author": "Youganta",
+    "views": ["@Storefront", "@Plugins", "@YwsEisenbahnTheme"],
+    "style": [
+        "app/storefront/src/scss/overrides.scss",
+        "@Storefront",
+        "app/storefront/src/scss/base.scss"
+    ],
+    "script": ["@Storefront"],
+    "asset": ["@Storefront", "app/storefront/src/assets"]
+}

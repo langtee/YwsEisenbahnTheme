@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/shopware/shopware/trunk/src/Core/System/SystemConfig/Schema/config.xsd">
+    <card>
+        <title>Holiday notice</title>
+        <title lang="de-DE">Urlaubshinweis</title>
+        <input-field type="bool">
+            <name>urlaubAktiv</name>
+            <label>Show holiday notice</label>
+            <label lang="de-DE">Urlaubshinweis zeigen</label>
+            <defaultValue>false</defaultValue>
+        </input-field>
+        <input-field type="date">
+            <name>urlaubVon</name>
+            <label>First day</label>
+            <label lang="de-DE">Erster Urlaubstag</label>
+        </input-field>
+        <input-field type="date">
+            <name>urlaubBis</name>
+            <label>Last day</label>
+            <label lang="de-DE">Letzter Urlaubstag</label>
+        </input-field>
+    </card>
+    <card>
+        <title>Sister shops</title>
+        <title lang="de-DE">Schwestershops</title>
+        <input-field type="url">
+            <name>shopModellautos</name>
+            <label>Model cars (address)</label>
+            <label lang="de-DE">Modellautos (Adresse)</label>
+            <defaultValue>https://www.modellautos-langner.de</defaultValue>
+        </input-field>
+        <input-field type="url">
+            <name>shopPuppen</name>
+            <label>Puppen Kunterbunt (address)</label>
+            <label lang="de-DE">Puppen Kunterbunt (Adresse)</label>
+            <defaultValue>https://www.puppen-kunterbunt.de</defaultValue>
+        </input-field>
+    </card>
+</config>

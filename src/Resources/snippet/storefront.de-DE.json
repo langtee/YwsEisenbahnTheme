@@ -1,0 +1,19 @@
+{
+    "ywsTheme": {
+        "header": {
+            "sisterShops": "Auch von uns:",
+            "and": "und",
+            "cars": "Modellautos",
+            "dolls": "Puppen Kunterbunt",
+            "account": "Konto",
+            "cart": "Warenkorb",
+            "search": "Suchen"
+        },
+        "holiday": {
+            "range": "Betriebsferien vom %von% bis %bis%.",
+            "general": "Wir haben Betriebsferien.",
+            "text": "Wir sind telefonisch nicht erreichbar. Sie können weiterhin bestellen, wir bearbeiten Ihre Bestellung nach dem Urlaub. Wir danken für Ihr Verständnis.",
+            "sign": "Ihr Team von Modelleisenbahn Langner"
+        }
+    }
+}

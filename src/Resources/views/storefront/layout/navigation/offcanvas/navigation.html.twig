@@ -1,0 +1,6 @@
+{% sw_extends '@Storefront/storefront/layout/navigation/offcanvas/navigation.html.twig' %}
+
+{% block utilities_offcanvas_content %}
+    {{ parent() }}
+    {% sw_include '@YwsEisenbahnTheme/storefront/component/schwestershops.html.twig' %}
+{% endblock %}

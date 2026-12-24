@@ -1,0 +1,22 @@
+{% sw_extends '@Framework/documents/invoice.html.twig' %}
+
+{# Differenzbesteuerung nach §25a UStG: Umsatzsteuer wird nicht ausgewiesen #}
+
+{# Kopfzeile: keine USt.-Spalte, kein "Inkl. MwSt." #}
+{% block document_line_item_table_head_tax_rate %}{% endblock %}
+
+{% block document_line_item_table_head_unit_price %}
+    <th class="numbers incl-vat">{{ 'document.lineItems.header.unitPrice'|trans|sw_sanitize }}</th>
+{% endblock %}
+
+{% block document_line_item_table_head_total_price %}
+    <th class="numbers incl-vat">{{ 'document.lineItems.header.total'|trans|sw_sanitize }}</th>
+{% endblock %}
+
+{# Positionen und Versandzeile: keine USt.-Spalte #}
+{% block document_line_item_table_row_tax_rate %}{% endblock %}
+{% block document_line_item_table_shipping_tax %}{% endblock %}
+
+{# Summe: nur Gesamtsumme, kein Netto und keine MwSt.-Zeilen #}
+{% block document_sum_total_net %}{% endblock %}
+{% block document_sum_taxes %}{% endblock %}

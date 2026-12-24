@@ -1,0 +1,183 @@
+// ---------- Schriften (eigener Server, nicht von Google) ----------
+@font-face {
+    font-family: 'Yeseva One';
+    font-weight: 400;
+    font-display: swap;
+    src: url('#{$app-css-relative-asset-path}/schriften/yeseva-one-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Vollkorn';
+    font-weight: 400;
+    font-display: swap;
+    src: url('#{$app-css-relative-asset-path}/schriften/vollkorn-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Vollkorn';
+    font-weight: 700;
+    font-display: swap;
+    src: url('#{$app-css-relative-asset-path}/schriften/vollkorn-latin-700-normal.woff2') format('woff2');
+}
+
+// Sonst sieht "H0" wie "Ho" aus
+body { font-variant-numeric: lining-nums; }
+
+h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 'Yeseva One', Georgia, serif; font-weight: 400; }
+
+@media (min-width: 768px) {
+    body { font-size: 1.1875rem; }
+}
+
+.btn, .form-control, .form-select { min-height: 44px; }
+.form-control, .form-select { border-color: $yws-feldrand; }
+
+// ---------- Kopf ----------
+.header-main, .header-minimal {
+    background: $yws-bordeaux;
+    color: $yws-creme;
+    padding-bottom: .75rem;
+}
+
+.header-main .top-bar {
+    background: $yws-dunkel;
+    // Streifen über die ganze Fensterbreite, ohne Seitwärts-Scrollen
+    box-shadow: 0 0 0 100vmax $yws-dunkel;
+    clip-path: inset(0 -100vmax);
+    font-size: 1rem;
+
+    .yws-leiste { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
+    .yws-leiste > .top-bar-nav { margin-left: auto; }
+    .btn, .btn:hover, .dropdown-toggle { color: $yws-creme; }
+}
+
+.yws-schwestershops {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: .4rem;
+
+    a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+}
+.yws-leiste .yws-schwestershops a { color: $yws-creme; }
+
+.header-main .header-actions-btn,
+.header-minimal .header-actions-btn {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    height: auto;
+    color: $yws-creme;
+
+    &:hover, &:focus-visible, &[aria-expanded='true'] { color: $yws-knopfgelb; background: transparent; }
+}
+.yws-wort { font-size: .875rem; line-height: 1.2; white-space: nowrap; }
+.header-main .header-cart-btn { flex-direction: row; flex-wrap: wrap; column-gap: .35rem; }
+.header-main .header-cart-badge { background-color: $yws-knopfgelb !important; color: $yws-dunkel; }
+
+.header-logo-main-img { width: auto; max-height: 76px; }
+@media (max-width: 767px) {
+    .header-logo-main-img { max-height: 52px; }
+}
+
+.header-search-form .input-group {
+    background: #fff6dc;
+    border: 2px solid $yws-knopfgelb;
+}
+.header-search-input { border: 0; background: transparent; color: $yws-dunkel; min-width: 0; }
+.header-main .header-search-btn {
+    background: $yws-knopfgelb;
+    border: 0;
+    color: $yws-dunkel;
+    font-weight: 700;
+    padding-inline: 1.25rem;
+    &:hover, &:focus-visible { background: #ffd062; color: $yws-dunkel; }
+}
+
+// Am Handy ist die Suche immer offen (ganze Breite), der Lupen-Knopf entfällt
+@media (max-width: 575px) {
+    .header-main #searchCollapse { display: block; }
+    .header-main .search-toggle, .header-main .header-close-btn { display: none; }
+    .header-main .header-logo-col { text-align: left; }
+    .header-main .header-logo-main { text-align: left !important; }
+    .header-main .header-logo-picture { margin-left: 0 !important; }
+}
+
+.header-minimal-contact, .header-minimal .header-minimal-back-to-shop-button { color: $yws-creme; }
+.header-minimal .header-minimal-back-to-shop-button {
+    border-color: $yws-creme;
+    &:hover { background: $yws-creme; color: $yws-bordeaux; }
+}
+
+// ---------- Menü ----------
+.nav-main {
+    background: $yws-petrol;
+    border-top: 3px solid $yws-knopfgelb;
+
+    .main-navigation-menu { background: transparent; }
+    .main-navigation-link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 48px;
+        color: $yws-creme;
+        border: 0;
+    }
+    .main-navigation-link:hover, .main-navigation-link:focus-visible, .main-navigation-link.active {
+        color: $yws-knopfgelb;
+        text-decoration: underline;
+    }
+}
+
+@media (min-width: 1024px) {
+    #mainNavigation .navigation-flyout-categories.is-level-1 { display: none; }
+}
+
+.navigation-offcanvas .yws-schwestershops {
+    padding: 1rem;
+    border-top: 1px solid $yws-kartenrand;
+}
+
+// ---------- Urlaubshinweis ----------
+.yws-urlaub {
+    background: $yws-creme;
+    color: $yws-dunkel;
+    border-bottom: 3px solid $yws-knopfgelb;
+    padding: .75rem 0;
+}
+.yws-urlaub-gruss { display: block; }
+
+// ---------- Fuß ----------
+.footer-main, .footer-minimal {
+    background: $yws-dunkel;
+    color: $yws-creme;
+    border: 0;
+
+    a, .footer-link, .footer-column-headline, .footer-contact-hotline, .footer-contact-form,
+    .footer-vat, .footer-copyright, .footer-service-menu-link, .btn-link, .footer-column-toggle { color: $yws-creme; }
+    a:hover, .footer-link:hover { color: $yws-knopfgelb; }
+    a { text-decoration: underline; }
+    .footer-column-headline { font-family: 'Yeseva One', Georgia, serif; font-weight: 400; }
+    .footer-contact-hotline, .footer-contact-hotline a { font-family: 'Yeseva One', Georgia, serif; font-size: 1.5rem; }
+    .footer-column, .footer-bottom, .footer-logos { border-color: rgba($yws-creme, .25); }
+    .footer-logo, .footer-logo-image { background: $yws-weiss; }
+    .btn-outline-primary, .footer-revocation-button .btn {
+        display: inline-flex;
+        align-items: center;
+        color: $yws-creme;
+        border: 2px solid $yws-creme;
+        background: transparent;
+        text-decoration: none;
+        &:hover { background: $yws-creme; color: $yws-dunkel; }
+    }
+}
+
+// ---------- Kleine Anpassungen aus dem alten Theme ----------
+.product-price-unit, .product-cheapest-price { margin-bottom: 0; min-height: initial; height: auto; }
+.product-variant-characteristics { min-height: initial; }
+.product-variant-characteristics .product-variant-characteristics-text { height: auto; }
+.product-name { height: auto; }
+.product-rating { height: auto; margin-bottom: 0; }
+.cms-block-container { padding: 0 !important; }
+.filter-panel, .filter-panel-items-container { margin-bottom: 0; }
+.breadcrumb { margin-bottom: 0; }

@@ -1,0 +1,19 @@
+{
+    "ywsTheme": {
+        "header": {
+            "sisterShops": "Also from us:",
+            "and": "and",
+            "cars": "Model cars",
+            "dolls": "Collector dolls",
+            "account": "Account",
+            "cart": "Cart",
+            "search": "Search"
+        },
+        "holiday": {
+            "range": "We are on holiday from %von% to %bis%.",
+            "general": "We are on holiday.",
+            "text": "We cannot be reached by phone. You can still order; your order will be processed after our holiday. Thank you for your understanding.",
+            "sign": "Your team from Model Railroad Langner"
+        }
+    }
+}

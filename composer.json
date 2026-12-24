@@ -1,0 +1,23 @@
+{
+    "name": "youganta/theme-eisenbahn-nostalgie",
+    "description": "Theme des Shops Modelleisenbahn Langner (Redesign)",
+    "type": "shopware-platform-plugin",
+    "version": "0.1.0",
+    "license": "proprietary",
+    "require": {
+        "shopware/core": "~6.7.0",
+        "shopware/storefront": "~6.7.0"
+    },
+    "extra": {
+        "shopware-plugin-class": "YwsEisenbahnTheme\\YwsEisenbahnTheme",
+        "label": {
+            "de-DE": "Theme Eisenbahn (neu)",
+            "en-GB": "Railway theme (new)"
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "YwsEisenbahnTheme\\": "src/"
+        }
+    }
+}

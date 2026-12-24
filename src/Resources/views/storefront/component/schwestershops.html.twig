@@ -1,0 +1,12 @@
+{# Links zu den beiden anderen Shops. Die Sprache hängt Shopware dort als /en bzw. /es an. #}
+{% set ywsSprache = { 'en-GB': '/en', 'es-ES': '/es' }[context.languageInfo.localeCode] ?? '' %}
+{% set ywsAutos = config('YwsEisenbahnTheme.config.shopModellautos') %}
+{% set ywsPuppen = config('YwsEisenbahnTheme.config.shopPuppen') %}
+{% if ywsAutos or ywsPuppen %}
+    <div class="yws-schwestershops">
+        <span>{{ 'ywsTheme.header.sisterShops'|trans|striptags }}</span>
+        {% if ywsAutos %}<a href="{{ ywsAutos|trim('/', 'right') ~ ywsSprache }}" target="_blank" rel="noopener">{{ 'ywsTheme.header.cars'|trans|striptags }}</a>{% endif %}
+        {% if ywsAutos and ywsPuppen %}<span>{{ 'ywsTheme.header.and'|trans|striptags }}</span>{% endif %}
+        {% if ywsPuppen %}<a href="{{ ywsPuppen|trim('/', 'right') ~ ywsSprache }}" target="_blank" rel="noopener">{{ 'ywsTheme.header.dolls'|trans|striptags }}</a>{% endif %}
+    </div>
+{% endif %}

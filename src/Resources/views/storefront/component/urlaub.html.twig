@@ -1,0 +1,27 @@
+{#
+    Urlaubshinweis. Die Seite kann aus dem HTTP-Cache kommen, deshalb steht der Hinweis immer
+    versteckt darin, und der Browser entscheidet nach dem heutigen Datum (Zeitzone Berlin).
+#}
+{% if config('YwsEisenbahnTheme.config.urlaubAktiv') %}
+    {% set ywsVon = config('YwsEisenbahnTheme.config.urlaubVon')|default('')|slice(0, 10) %}
+    {% set ywsBis = config('YwsEisenbahnTheme.config.urlaubBis')|default('')|slice(0, 10) %}
+    <div class="yws-urlaub" data-von="{{ ywsVon }}" data-bis="{{ ywsBis }}" role="status" hidden>
+        <div class="container">
+            <strong>
+                {% if ywsVon and ywsBis %}
+                    {{ 'ywsTheme.holiday.range'|trans({ '%von%': ywsVon|date('d.m.Y', false), '%bis%': ywsBis|date('d.m.Y', false) })|striptags }}
+                {% else %}
+                    {{ 'ywsTheme.holiday.general'|trans|striptags }}
+                {% endif %}
+            </strong>
+            {{ 'ywsTheme.holiday.text'|trans|striptags }}
+            <span class="yws-urlaub-gruss">{{ 'ywsTheme.holiday.sign'|trans|striptags }}</span>
+        </div>
+    </div>
+    <script>
+        (function (el) {
+            var heute = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+            el.hidden = (el.dataset.von !== '' && heute < el.dataset.von) || (el.dataset.bis !== '' && heute > el.dataset.bis);
+        })(document.currentScript.previousElementSibling);
+    </script>
+{% endif %}

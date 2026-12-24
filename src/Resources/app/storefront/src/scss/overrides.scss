@@ -1,0 +1,28 @@
+// Farben und Schriften des Redesigns (design-paket/DESIGN.md)
+$yws-bordeaux: #6f1a24;
+$yws-dunkel: #3a1518;
+$yws-petrol: #17474d;
+$yws-knopfgelb: #f2b93b;
+$yws-creme: #fbe9bd;
+$yws-weiss: #fffdf8;
+$yws-sand: #f4eddf;
+$yws-kartenrand: #e4d9c2;
+$yws-feldrand: #8a7350;
+
+$sw-color-brand-primary: $yws-bordeaux;
+$sw-color-buy-button: $yws-bordeaux;
+$sw-color-buy-button-text: $yws-creme;
+$sw-color-price: $yws-bordeaux;
+$sw-text-color: $yws-dunkel;
+$sw-headline-color: $yws-bordeaux;
+$sw-background-color: $yws-weiss;
+$sw-border-color: $yws-feldrand;
+
+$sw-font-family-base: ('Vollkorn', Georgia, serif);
+$sw-font-family-headline: ('Yeseva One', Georgia, serif);
+$font-size-base: 1.125rem;
+
+$enable-rounded: false;
+$border-radius: 0;
+$border-radius-sm: 0;
+$border-radius-lg: 0;
