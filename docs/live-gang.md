@@ -120,7 +120,8 @@ Erwartet: `[OK] Logo und Favicon sind beim Theme eingetragen.` und `Cache … cl
 
 ## 6. Theme-Einstellungen (in der Verwaltung, vor dem Zuweisen)
 
-**Inhalte > Themes > Theme Eisenbahn (neu):** Adressen der Schwestershops prüfen, Urlaubshinweis
+**Erweiterungen > Meine Erweiterungen > Theme Eisenbahn (neu) > „…“ > Konfigurieren**
+(es sind Plugin-Einstellungen, nicht „Inhalte > Themes“): Adressen der Schwestershops prüfen, Urlaubshinweis
 **aus**, Kachelbilder und Ladenfoto leer lassen (eingebaute Bilder). Nur speichern, **nicht** zuweisen.
 
 ## 7. Zuweisen – nur an den Eisenbahn-Kanal
