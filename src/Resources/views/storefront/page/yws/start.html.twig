@@ -23,7 +23,7 @@
                         <span class="yws-wagen" style="--breit: {{ spur.breit }}px; --schmal: {{ spur.schmal }}px">
                             <img src="{{ asset('assets/start/wagen-520.webp', 'theme') }}" width="520" height="172" alt="">
                         </span>
-                        <span><b>{{ ('ywsTheme.start.gauge.' ~ spur.key)|trans|sw_sanitize }}</b><br>{{ 'ywsTheme.start.scale'|trans|sw_sanitize }} {{ spur.scale }}</span>
+                        <span><b>{{ ('ywsTheme.start.gauge.' ~ spur.key)|trans|sw_sanitize }}</b><br>{{ 'ywsTheme.start.scale'|trans|sw_sanitize }} {{ app.request.locale starts with 'en' ? spur.scale|replace({',': '.'}) : spur.scale }}</span>
                     </a>
                 {% endfor %}
             </div>
