@@ -1,0 +1,4 @@
+{% sw_extends '@Storefront/storefront/element/cms-element-category-navigation.html.twig' %}
+
+{# Wo Reiter stehen, ersetzen sie die Kategorieliste #}
+{% block element_category_navigation %}{% if not page.extensions.ywsReiter.liste|default([]) %}{{ parent() }}{% endif %}{% endblock %}

@@ -1,0 +1,7 @@
+{% sw_extends '@Storefront/storefront/component/product/card/box.html.twig' %}
+
+{# Die Suche nimmt sonst die schlanke Karte ohne Merkmale und mit eigener Fotohöhe #}
+{% block component_product_box_include %}
+    {% if layout == 'minimal' %}{% set layout = 'standard' %}{% endif %}
+    {{ parent() }}
+{% endblock %}

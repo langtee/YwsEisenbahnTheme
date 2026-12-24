@@ -14,6 +14,21 @@
             "general": "Estamos de vacaciones.",
             "text": "No estamos disponibles por teléfono. Puede seguir haciendo pedidos; los tramitaremos después de las vacaciones. Gracias por su comprensión.",
             "sign": "Su equipo de Modelleisenbahn Langner"
+        },
+        "card": {
+            "sold": "Vendido",
+            "similar": "Ver similares",
+            "add": "Al carrito",
+            "tabs": "Subcategorías"
+        },
+        "chip": {
+            "new": "Nuevo",
+            "mint": "Como nuevo",
+            "used": "Usado",
+            "withBox": "con caja",
+            "noBox": "sin caja",
+            "tinker": "Para bricolaje",
+            "digital": "Digital"
         }
     }
 }

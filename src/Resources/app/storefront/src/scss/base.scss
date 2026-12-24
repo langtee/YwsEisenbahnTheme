@@ -173,7 +173,6 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
         border: 0;
     }
     .main-navigation-link::after { margin-left: .2rem; }
-    .main-navigation-menu-list .main-navigation-link::after { color: inherit; border-top-color: currentColor; }
     .main-navigation-link:hover, .main-navigation-link:focus-visible { color: $yws-knopfgelb; }
     // Aktiver Punkt: genau eine Linie, gelb (Shopware bringt die Linie am Text mit)
     .main-navigation-link:hover .main-navigation-link-text,
@@ -259,3 +258,84 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 .cms-section-sidebar.boxed { overflow-x: clip; }
 .filter-panel, .filter-panel-items-container { margin-bottom: 0; }
 .breadcrumb { margin-bottom: 0; }
+
+// ---------- Etappe 2: Produktkarte ----------
+.product-box.box-standard {
+    background: #fff;
+    border: 1px solid $yws-kartenrand;
+
+    .card-body { display: flex; flex-direction: column; padding: 0; }
+    .product-image-wrapper { position: relative; flex: none; width: 100%; height: auto; min-height: 0; aspect-ratio: 3 / 2; margin: 0; background: #fff; overflow: hidden; }
+    // contain statt cover: vom Artikel wird nichts abgeschnitten
+    .product-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .product-image-placeholder { position: absolute; inset: 0; padding: 12%; }
+    .product-info { display: flex; flex-direction: column; flex: 1; gap: .6rem; padding: 1rem; }
+    .product-name {
+        display: block;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        -webkit-line-clamp: unset;
+        font-family: 'Vollkorn', Georgia, serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.25;
+        color: $yws-dunkel;
+        text-decoration: none;
+        hyphens: auto;
+        overflow-wrap: break-word;
+    }
+    .product-description, .product-variant-characteristics:empty { display: none; }
+    .product-price-info { height: auto; margin: auto 0 0; }
+    .product-price-wrapper { text-align: left; }
+    .product-price { font-size: 1.4rem; color: $yws-bordeaux; }
+    .product-action { position: relative; z-index: 2; }
+    .yws-verkauft-unten { margin-top: auto; }
+}
+.yws-merkmale { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.yws-merkmale li { padding: .1rem .6rem; background: $yws-merkmal; color: $yws-dunkel; font-size: 1rem; font-weight: 700; }
+.product-box:has(.yws-schild) .product-image, .product-box:has(.yws-schild) .product-image-placeholder { opacity: .5; }
+.yws-schild { position: absolute; left: 0; bottom: 0; z-index: 1; padding: .3rem .9rem; background: $yws-dunkel; color: $yws-creme; font-weight: 700; }
+.yws-aehnlich { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 2px solid $yws-petrol; color: $yws-petrol; font-weight: 700; text-decoration: none; }
+
+// Am Handy zwei Karten nebeneinander
+@media (max-width: 575px) {
+    .cms-element-product-listing .cms-listing-row { --bs-gutter-x: .6rem; }
+    .cms-element-product-listing .cms-listing-col { flex: 0 0 auto; width: 50%; margin-bottom: .6rem; }
+    .product-box.box-standard {
+        .product-info { padding: .7rem; }
+        .product-name { font-size: 1.0625rem; }
+        .product-price { font-size: 1.25rem; }
+        .btn-buy, .yws-aehnlich { font-size: 1rem; padding-inline: .25rem; text-align: center; line-height: 1.15; }
+    }
+}
+
+// Lange Wörter auch im Warenkorb sauber trennen
+.line-item-label, .line-item-details-container a { hyphens: auto; overflow-wrap: break-word; word-break: normal; }
+
+// ---------- Etappe 2: Kategoriekopf ----------
+// Gelber Streifen über die ganze Breite, ohne die Seite breiter zu machen
+.container-main:has(.cms-block-category-heading) .cms-breadcrumb,
+.container-main:has(.cms-block-category-heading) .cms-block-category-heading {
+    background: $yws-gelb;
+    box-shadow: 0 0 0 100vmax $yws-gelb;
+    clip-path: inset(0 -100vmax);
+}
+.container-main:has(.cms-block-category-heading) .cms-breadcrumb { margin-bottom: 0; padding-top: .75rem; }
+.container-main:has(.cms-block-category-heading) .cms-block-category-heading { margin-bottom: 1.5rem; padding-bottom: 1rem; }
+.container-main:has(.cms-block-category-heading) .cms-section.pos-0 { margin-top: 0; }
+.yws-reiter { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 0; padding: 0; list-style: none; min-width: 0; }
+.yws-reiter a { display: flex; align-items: center; min-height: 44px; padding: .4rem 1.1rem; background: $yws-hellweiss; color: $yws-dunkel; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.yws-reiter a[aria-current="page"] { background: $yws-bordeaux; color: $yws-creme; }
+.cms-element-category-name, .cms-block-category-heading .cms-block-container-row > * { min-width: 0; }
+@media (max-width: 767px) {
+    .yws-reiter { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .5rem; }
+    .yws-reiter li { flex: 0 0 auto; }
+}
+.cms-block:has(> .cms-block-container .cms-element-category-navigation:empty),
+.cms-element-category-navigation:empty { display: none; }
+// Der Pfeil erbt die Farbe des Links, Shopware färbt den aktiven Link bordeauxrot
+.nav-main .main-navigation-link.active, .nav-main .nav-item.active .main-navigation-link { color: $yws-knopfgelb; }
+.container-main:has(.cms-block-category-heading) { padding-top: 0; }
+// ein Pixel Überlappung, sonst bleibt zwischen den gelben Flächen eine Haarlinie
+.container-main:has(.cms-block-category-heading) .cms-block-category-heading { margin-top: -1px; }

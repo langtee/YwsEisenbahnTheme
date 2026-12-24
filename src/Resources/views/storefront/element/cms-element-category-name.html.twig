@@ -1,0 +1,27 @@
+{% sw_extends '@Storefront/storefront/element/cms-element-category-name.html.twig' %}
+
+{% block element_category_name_inner %}
+    {{ parent() }}
+
+    {% set ywsReiter = page.extensions.ywsReiter.liste|default([]) %}
+    {% if ywsReiter %}
+        <nav aria-label="{{ 'ywsTheme.card.tabs'|trans|striptags }}">
+            <ul class="yws-reiter">
+                {% for kategorie in ywsReiter %}
+                    <li>
+                        <a href="{{ kategorie.seoUrl }}"{% if kategorie.id == page.category.id %} aria-current="page"{% endif %}>
+                            {{ kategorie.translated.name }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+        {# Am Handy den markierten Reiter ins Bild schieben, ohne die Seite zu bewegen #}
+        <script>
+            (function (liste) {
+                var aktiv = liste && liste.querySelector('[aria-current]');
+                if (aktiv) { liste.scrollLeft = aktiv.getBoundingClientRect().left - liste.getBoundingClientRect().left - 8; }
+            })(document.currentScript.previousElementSibling.querySelector('ul'));
+        </script>
+    {% endif %}
+{% endblock %}

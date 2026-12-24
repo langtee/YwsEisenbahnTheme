@@ -14,6 +14,21 @@
             "general": "Wir haben Betriebsferien.",
             "text": "Wir sind telefonisch nicht erreichbar. Sie können weiterhin bestellen, wir bearbeiten Ihre Bestellung nach dem Urlaub. Wir danken für Ihr Verständnis.",
             "sign": "Ihr Team von Modelleisenbahn Langner"
+        },
+        "card": {
+            "sold": "Verkauft",
+            "similar": "Ähnliche ansehen",
+            "add": "In den Korb",
+            "tabs": "Unterkategorien"
+        },
+        "chip": {
+            "new": "Neu",
+            "mint": "Neuwertig",
+            "used": "Gebraucht",
+            "withBox": "mit OVP",
+            "noBox": "ohne OVP",
+            "tinker": "Bastlermodell",
+            "digital": "Digital"
         }
     }
 }

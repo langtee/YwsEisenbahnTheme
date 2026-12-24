@@ -14,6 +14,21 @@
             "general": "We are on holiday.",
             "text": "We cannot be reached by phone. You can still order; your order will be processed after our holiday. Thank you for your understanding.",
             "sign": "Your team from Model Railroad Langner"
+        },
+        "card": {
+            "sold": "Sold",
+            "similar": "See similar",
+            "add": "Add to cart",
+            "tabs": "Subcategories"
+        },
+        "chip": {
+            "new": "New",
+            "mint": "Like new",
+            "used": "Used",
+            "withBox": "with box",
+            "noBox": "no box",
+            "tinker": "For tinkering",
+            "digital": "Digital"
         }
     }
 }
