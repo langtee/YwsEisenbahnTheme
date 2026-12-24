@@ -527,7 +527,7 @@ body:has(.yws-start) .container-main { max-width: none; padding: 0; }
     .yws-start .container { padding-left: 16px; padding-right: 16px; }
     .yws-abschnitt-kacheln { padding-top: 0; }
     .yws-kacheln { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .yws-spuren { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; > a { padding: 12px 8px; } b { font-size: 1.2rem; line-height: 1.2; } }
+    .yws-spuren { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; > a { padding: 12px 6px; } b { font-size: 1.1rem; line-height: 1.2; white-space: nowrap; } }
     .yws-massstab { display: none; }
     .yws-wagen { height: 46px; img { width: var(--schmal); } }
     .yws-kacheln span { padding: 11px 12px 13px; font-size: 1.2rem; }
