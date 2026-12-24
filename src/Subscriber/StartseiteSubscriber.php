@@ -40,6 +40,9 @@ class StartseiteSubscriber implements EventSubscriberInterface
 
     private const NEUE = 8;
 
+    /** Wurzelkategorie „Modelleisenbahn“: die anderen Shops laden nichts zusätzlich */
+    private const WURZEL = '9de3ef2f833a4836a16fb94c6585a083';
+
     public function __construct(
         private readonly SalesChannelRepository $produkte,
         private readonly EntityRepository $kategorien,
@@ -58,6 +61,9 @@ class StartseiteSubscriber implements EventSubscriberInterface
             return;
         }
         $context = $event->getSalesChannelContext();
+        if ($context->getSalesChannel()->getNavigationCategoryId() !== self::WURZEL) {
+            return;
+        }
         $sichtbar = $this->sichtbareKategorien(array_keys(self::SPUREN + self::BEREICHE), $context);
 
         $spuren = [];
