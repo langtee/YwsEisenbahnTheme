@@ -37,11 +37,12 @@ export async function starte() {
     const { targetId } = await sende('Target.createTarget', { url: 'about:blank', browserContextId });
     const { sessionId } = await sende('Target.attachToTarget', { targetId, flatten: true });
     const s = (m, p) => sende(m, p, sessionId);
-    const fehler = []; const anfragen = new Set(); let laufend = new Set(); let zuletzt = Date.now();
+    const fehler = []; const kaputt = []; const anfragen = new Set(); let laufend = new Set(); let zuletzt = Date.now();
     hoerer.push(m => {
       if (m.sessionId !== sessionId) return;
       if (m.method === 'Network.requestWillBeSent') { laufend.add(m.params.requestId); anfragen.add(m.params.request.url); zuletzt = Date.now(); }
       if (m.method === 'Network.loadingFinished' || m.method === 'Network.loadingFailed') { laufend.delete(m.params.requestId); zuletzt = Date.now(); }
+      if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) kaputt.push(m.params.response.status + ' ' + m.params.response.url.slice(0, 140));
       if (m.method === 'Runtime.exceptionThrown') fehler.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
     });
     await s('Page.enable'); await s('Runtime.enable'); await s('Network.enable');
@@ -55,7 +56,7 @@ export async function starte() {
     };
     // Wartet auf einen Zustand: Seite fertig und 500 ms keine offene Anfrage.
     const ruhe = async () => {
-      const ende = Date.now() + 60000;
+      const ende = Date.now() + (process.env.YWS_LIVE ? 10000 : 60000);
       for (;;) {
         await new Promise(r => setTimeout(r, 100));
         if (!laufend.size && Date.now() - zuletzt > 500 && await js('document.readyState === "complete"').catch(() => false)) return;
@@ -63,7 +64,7 @@ export async function starte() {
       }
     };
     return {
-      s, js, ruhe, fehler, anfragen,
+      s, js, ruhe, fehler, anfragen, kaputt,
       async gehe(url) { laufend = new Set(); const r = await s('Page.navigate', { url }); if (r.errorText) throw new Error(url + ': ' + r.errorText); zuletzt = Date.now(); await ruhe(); },
       async bild(datei, ganz = true) {
         const r = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: ganz });
