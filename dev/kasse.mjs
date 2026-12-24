@@ -57,5 +57,15 @@ for (const w of [1280, 1440, 375, 390]) {
   console.log(w, JSON.stringify(i), i.breit > w ? 'ZU BREIT' : 'ok');
   if (w === 1280 || w === 390) await s.bild(`${ZIEL}/5b-bestaetigung-${w}.png`, true);
 }
+// kurz Englisch und Spanisch: Warenkorb und Bestätigungsseite
+for (const pfad of ['/en/checkout/cart', '/en/checkout/confirm', '/es/checkout/cart', '/es/checkout/confirm']) {
+  for (const w of [1280, 390]) {
+    await groesse(w);
+    await s.gehe(B + pfad);
+    const i = await s.js(`({ ort: location.pathname, breit: document.documentElement.scrollWidth, knopf: document.querySelector('#confirmFormSubmit')?.innerText.trim() })`);
+    console.log(pfad, w, JSON.stringify(i), i.breit > w ? 'ZU BREIT' : 'ok');
+    if (pfad.endsWith('confirm')) await s.bild(`${ZIEL}/6-bestaetigung-${pfad.slice(1, 3)}-${w}.png`, true);
+  }
+}
 console.log('Skriptfehler:', s.fehler.length ? [...new Set(s.fehler)].join(' | ').slice(0, 800) : 'keine');
 b.ende();
