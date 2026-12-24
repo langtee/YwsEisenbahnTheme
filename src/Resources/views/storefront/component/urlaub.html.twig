@@ -3,8 +3,11 @@
     versteckt darin, und der Browser entscheidet nach dem heutigen Datum (Zeitzone Berlin).
 #}
 {% if config('YwsEisenbahnTheme.config.urlaubAktiv') %}
-    {% set ywsVon = config('YwsEisenbahnTheme.config.urlaubVon')|default('')|slice(0, 10) %}
-    {% set ywsBis = config('YwsEisenbahnTheme.config.urlaubBis')|default('')|slice(0, 10) %}
+    {% set ywsVonRoh = config('YwsEisenbahnTheme.config.urlaubVon') %}
+    {% set ywsVon = ywsVonRoh ? ywsVonRoh|date('Y-m-d', 'Europe/Berlin') : '' %}
+    {% set ywsBisRoh = config('YwsEisenbahnTheme.config.urlaubBis') %}
+    {% set ywsBis = ywsBisRoh ? ywsBisRoh|date('Y-m-d', 'Europe/Berlin') : '' %}
+    {# Die Verwaltung kann das Datum mit Uhrzeit in Weltzeit speichern, deshalb oben nach Berlin umrechnen #}
     <div class="yws-urlaub" data-von="{{ ywsVon }}" data-bis="{{ ywsBis }}" role="status" hidden>
         <div class="container">
             <strong>

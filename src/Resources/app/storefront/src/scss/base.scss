@@ -72,8 +72,23 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 
     &:hover, &:focus-visible, &[aria-expanded='true'] { color: $yws-knopfgelb; background: transparent; }
 }
+.header-actions-btn .icon { color: currentColor; }
+// Shopware schiebt das Symbol 6 px nach unten, dann liegt es auf dem Wort
+.header-actions-btn .icon > svg { top: 0; }
+.header-main .header-cart-badge { position: absolute; top: -4px; left: 1.75rem; }
 .yws-wort { font-size: .875rem; line-height: 1.2; white-space: nowrap; }
-.header-main .header-cart-btn { flex-direction: row; flex-wrap: wrap; column-gap: .35rem; }
+// Warenkorb: oben Symbol und Betrag, darunter das Wort
+.header-main .header-cart-btn {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    justify-content: center;
+    align-items: center;
+    column-gap: .35rem;
+
+    .header-cart-icon { display: flex; }
+    .header-cart-total { color: inherit; margin: 0 !important; line-height: 1.2; }
+    .yws-wort { grid-column: 1 / -1; }
+}
 .header-main .header-cart-badge { background-color: $yws-knopfgelb !important; color: $yws-dunkel; }
 
 .header-logo-main-img { width: auto; max-height: 76px; }
@@ -129,6 +144,11 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
     }
 }
 
+// Unter 992 px gibt es kein Menüband, nur die gelbe Linie
+@media (max-width: 991px) {
+    .nav-main .main-navigation-menu { display: none; }
+}
+
 @media (min-width: 1024px) {
     #mainNavigation .navigation-flyout-categories.is-level-1 { display: none; }
 }
@@ -161,6 +181,9 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
     .footer-contact-hotline, .footer-contact-hotline a { font-family: 'Yeseva One', Georgia, serif; font-size: 1.5rem; }
     .footer-column, .footer-bottom, .footer-logos { border-color: rgba($yws-creme, .25); }
     .footer-logo, .footer-logo-image { background: $yws-weiss; }
+    // Shopware legt hier einen hellen Grund hin, darauf wäre die helle Schrift unlesbar
+    .footer-bottom { background: transparent; }
+    .footer-column-toggle .icon { color: $yws-creme; }
     .btn-outline-primary, .footer-revocation-button .btn {
         display: inline-flex;
         align-items: center;
@@ -179,5 +202,7 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 .product-name { height: auto; }
 .product-rating { height: auto; margin-bottom: 0; }
 .cms-block-container { padding: 0 !important; }
+// Ohne dieses Abschneiden ragt die Spaltenlücke 10 px über das Fenster hinaus (Seitwärts-Scrollen)
+.cms-section-sidebar.boxed { overflow-x: clip; }
 .filter-panel, .filter-panel-items-container { margin-bottom: 0; }
 .breadcrumb { margin-bottom: 0; }
