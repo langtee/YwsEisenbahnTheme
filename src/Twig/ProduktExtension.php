@@ -34,8 +34,11 @@ class ProduktExtension extends AbstractExtension
     private const ZUSTANDSTEXTE = [
         'de401e32aa3f499d95e1cf6c27240d5c', '4bc5166f9b0241d1ba7e56af51581534', 'a65338fdc6794e46b31397097051dc04',
         'e04304b46ee14a4eb5fc599682c21b29', 'b1615a2e4b7c400ba29266108f9aa0c6', '5b3631c5d6d94d95a5f6a577d7a6cd5c',
-        'a8515f03fe424d05bc8021134e08f614', 'ae9fa3a0fa2e4983abb6d05613acea8e',
+        'a8515f03fe424d05bc8021134e08f614',
     ];
+
+    /** „Siehe Bilder“ sagt nichts über den Zustand und wird nirgends gezeigt. */
+    private const NICHTSSAGEND = ['ae9fa3a0fa2e4983abb6d05613acea8e'];
 
     public function getFunctions(): array
     {
@@ -43,6 +46,8 @@ class ProduktExtension extends AbstractExtension
             new TwigFunction('yws_merkmale', $this->merkmale(...)),
             new TwigFunction('yws_zustandstext', $this->zustandstext(...)),
             new TwigFunction('yws_aehnlich', $this->aehnlich(...)),
+            new TwigFunction('yws_restoptionen', $this->restoptionen(...)),
+            new TwigFunction('yws_zustandsangabe', $this->zustandsangabe(...)),
         ];
     }
 
@@ -86,6 +91,44 @@ class ProduktExtension extends AbstractExtension
         $texte = array_intersect_key($this->optionen($produkt), array_flip(self::ZUSTANDSTEXTE));
 
         return implode(' / ', array_map('trim', $texte));
+    }
+
+    /**
+     * Angabe für Suchmaschinen. Ohne gepflegten Zustand lieber keine.
+     */
+    public function zustandsangabe(ProductEntity $produkt): ?string
+    {
+        $merkmale = $this->merkmale($produkt);
+        if (array_intersect($merkmale, ['mint', 'used', 'tinker']) !== []) {
+            return 'https://schema.org/UsedCondition';
+        }
+
+        return \in_array('new', $merkmale, true) ? 'https://schema.org/NewCondition' : null;
+    }
+
+    /**
+     * Optionen, die NICHT schon im Kasten auf der Artikelseite stehen.
+     *
+     * @return list<string> Options-IDs
+     */
+    public function restoptionen(ProductEntity $produkt): array
+    {
+        $merkmale = $this->merkmale($produkt);
+        if (\in_array('mint', $merkmale, true)) {
+            $merkmale[] = 'used'; // „Neuwertig“ schließt „Gebraucht“ mit ein
+        }
+
+        $rest = [];
+        foreach (array_keys($this->optionen($produkt)) as $id) {
+            $imKasten = \in_array($id, self::ZUSTANDSTEXTE, true)
+                || \in_array($id, self::NICHTSSAGEND, true)
+                || (isset(self::OPTIONEN[$id]) && array_diff(self::OPTIONEN[$id], $merkmale) === []);
+            if (!$imKasten) {
+                $rest[] = $id;
+            }
+        }
+
+        return $rest;
     }
 
     /**

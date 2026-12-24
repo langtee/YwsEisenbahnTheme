@@ -1,0 +1,18 @@
+{% sw_extends '@Storefront/storefront/layout/structured-data/json-ld-product.html.twig' %}
+
+{# Shopware schreibt hier immer „neu“. Wirkt, sobald JSON_LD_DATA an ist (ab 6.8). #}
+{% block page_product_detail_json_ld_script %}
+    {% set ywsZustand = yws_zustandsangabe(page.product) %}
+    {% set ywsDaten = productData %}
+    {% set ywsNeu = 'https://schema.org/NewCondition' %}
+    {% if ywsDaten.offers is defined %}
+        {% set ywsAngebot = {} %}
+        {% for schluessel, wert in ywsDaten.offers %}
+            {% if schluessel != 'itemCondition' %}{% set ywsAngebot = ywsAngebot|merge({(schluessel): wert}) %}{% endif %}
+        {% endfor %}
+        {% if ywsZustand %}{% set ywsAngebot = ywsAngebot|merge({itemCondition: ywsZustand}) %}{% endif %}
+        {% set productData = ywsDaten|merge({offers: ywsAngebot}) %}
+    {% endif %}
+    {# Varianten führt der Shop nicht; für sie bliebe Shopwares Angabe stehen #}
+    {{ parent() }}
+{% endblock %}

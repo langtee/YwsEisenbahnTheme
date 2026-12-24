@@ -1,0 +1,33 @@
+{% sw_extends '@Storefront/storefront/component/product/properties.html.twig' %}
+
+{# Nur, was nicht schon im Kasten steht. Bleibt nichts übrig, entfällt die Tabelle. #}
+{% block component_product_properties_inner %}
+    {% set ywsRest = yws_restoptionen(product) %}
+    {% set ywsZeilen = [] %}
+    {% for group in product.sortedProperties %}
+        {% set ywsWerte = [] %}
+        {% for option in group.options %}
+            {% if option.id in ywsRest %}{% set ywsWerte = ywsWerte|merge([option.translated.name]) %}{% endif %}
+        {% endfor %}
+        {% if ywsWerte %}{% set ywsZeilen = ywsZeilen|merge([[group.translated.name, ywsWerte|join(', ')]]) %}{% endif %}
+    {% endfor %}
+
+    {% if ywsZeilen %}
+        <div class="product-detail-properties">
+            <div class="row product-detail-properties-container">
+                <div class="col-md-10 col-lg-9">
+                    <table class="table table-striped product-detail-properties-table">
+                        <tbody>
+                            {% for zeile in ywsZeilen %}
+                                <tr class="properties-row">
+                                    <th class="properties-label">{{ zeile[0] }}:</th>
+                                    <td class="properties-value"><span>{{ zeile[1] }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

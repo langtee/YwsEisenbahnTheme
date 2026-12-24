@@ -45,7 +45,8 @@
             "makerNumber": "Herstellernummer",
             "number": "Artikelnummer",
             "question": "Frage zu diesem Artikel?",
-            "phone": "Telefon 07681 25 445"
+            "phone": "Telefon",
+            "phoneNumber": "07681 25 445"
         }
     }
 }

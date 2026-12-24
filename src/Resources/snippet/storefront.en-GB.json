@@ -45,7 +45,8 @@
             "makerNumber": "Manufacturer number",
             "number": "Item number",
             "question": "Questions about this item?",
-            "phone": "Phone +49 7681 25 445"
+            "phone": "Phone",
+            "phoneNumber": "+49 7681 25 445"
         }
     }
 }

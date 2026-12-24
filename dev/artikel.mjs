@@ -12,7 +12,7 @@ const FAELLE = fs.readFileSync(DATEI, 'utf8').split('\n').map(z => z.split('\t')
 const b = await starte();
 const s = await b.seite(1280);
 for (const [name, pfad] of FAELLE) {
-  for (const w of [1280, 1440, 375, 390]) {
+  for (const w of (process.env.BREITEN ?? "1280,1440,375,390").split(",").map(Number)) {
     await s.s('Emulation.setDeviceMetricsOverride', { width: w, height: w < 768 ? 812 : 900, deviceScaleFactor: 1, mobile: w < 768 });
     await s.gehe(B + encodeURI(pfad));
     await s.js(`(async () => { document.querySelector('.cookie-permission-container')?.remove(); const alle = [...document.images]; alle.forEach(i => i.loading = 'eager');
@@ -24,7 +24,13 @@ for (const [name, pfad] of FAELLE) {
         verkauft: sicht(q('.yws-verkauft-gross')), preis: sicht(q('.product-detail-price')), aehnlich: sicht(q('.yws-artikelkopf .yws-aehnlich')),
         fotos: document.querySelectorAll('.gallery-slider-item:not(.tns-slide-cloned)').length, vorschau: document.querySelectorAll('.gallery-slider-thumbnails-item:not(.tns-slide-cloned)').length,
         lager: [...new Set([...ld.matchAll(/schema.org\\/(InStock|OutOfStock|LimitedAvailability|PreOrder)/g)].map(m => m[1]))].join(), microdata: [...document.querySelectorAll('[itemprop=availability]')].map(e => e.href.split('/').pop()).join(),
-        prozent: [...document.querySelectorAll('.list-price-percentage')].some(sicht) }; })()`);
+        prozent: [...document.querySelectorAll('.list-price-percentage')].some(sicht),
+        zustand: [...document.querySelectorAll('[itemprop=itemCondition]')].map(e => e.href.split('/').pop()).join() || (ld.match(/(Used|New)Condition/)?.[0] ?? ''),
+        text: (() => { const d = q('.product-detail-description-title')?.closest('.product-detail-tabs'), f = q('.cms-element-image-gallery'), k = q('.product-detail-buy'); const y = e => e ? Math.round(e.getBoundingClientRect().y + scrollY) : null; return { abstandFoto: d && f ? Math.round(d.getBoundingClientRect().top - f.getBoundingClientRect().bottom) : null, nachKauf: d && k ? y(d) >= y(k) + k.getBoundingClientRect().height - 2 : null, anzahl: document.querySelectorAll('.product-detail-tabs').length }; })(),
+        ueberschriftText: q('.product-detail-description-title')?.textContent.trim(),
+        tabelle: [...document.querySelectorAll('.product-detail-properties-table tr')].map(e => e.innerText.replace(/\\s+/g, ' ').trim()).join('; '),
+        sieheBilder: (q('.yws-angaben')?.innerText || '').includes('Siehe Bilder'), telefon: q('.yws-telefon')?.getAttribute('href'), telefonZeilen: q('.yws-telefon')?.getClientRects().length,
+        pfadUeberdeckt: (() => { const c = q('.breadcrumb'), p = q('.gallery-slider-thumbnails-controls-prev'); if (!c || !sicht(p)) return false; return p.getBoundingClientRect().top < c.getBoundingClientRect().bottom; })() }; })()`);
     console.log(name, w, JSON.stringify(i), i.breit > w ? 'ZU BREIT' : 'ok');
     await s.bild(`${ZIEL}/a-${name}-${w}.png`, true);
     if (w === 375) await s.bild(`${ZIEL}/a-${name}-375-erster-blick.png`, false);

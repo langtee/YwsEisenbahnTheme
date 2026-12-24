@@ -14,3 +14,11 @@
 {% endblock %}
 
 {% block buy_widget_tax %}{% if product.available %}{{ parent() }}{% endif %}{% endblock %}
+
+{# Gebrauchtes nicht als neu melden; ohne gepflegten Zustand keine Angabe #}
+{% block buy_widget_data_rich_snippet_price_currency %}
+    {{ parent() }}
+    {% if not feature('JSON_LD_DATA') and yws_zustandsangabe(product) %}
+        <link itemprop="itemCondition" href="{{ yws_zustandsangabe(product) }}">
+    {% endif %}
+{% endblock %}

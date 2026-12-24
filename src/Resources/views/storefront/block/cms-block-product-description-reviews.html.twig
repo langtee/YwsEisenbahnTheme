@@ -1,0 +1,14 @@
+{% sw_extends '@Storefront/storefront/block/cms-block-product-description-reviews.html.twig' %}
+
+{# Gibt es den Block mit Foto und Kaufkasten, steht die Beschreibung schon dort #}
+{% block block_product_description_review %}
+    {% set ywsSchonOben = false %}
+    {% if page.product is defined %}
+        {% for ywsAbschnitt in page.cmsPage.sections %}
+            {% for ywsBlock in ywsAbschnitt.blocks %}
+                {% if ywsBlock.type == 'gallery-buybox' %}{% set ywsSchonOben = true %}{% endif %}
+            {% endfor %}
+        {% endfor %}
+    {% endif %}
+    {% if not ywsSchonOben %}{{ parent() }}{% endif %}
+{% endblock %}

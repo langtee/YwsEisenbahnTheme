@@ -45,7 +45,8 @@
             "makerNumber": "Referencia del fabricante",
             "number": "Número de artículo",
             "question": "¿Preguntas sobre este artículo?",
-            "phone": "Teléfono +49 7681 25 445"
+            "phone": "Teléfono",
+            "phoneNumber": "+49 7681 25 445"
         }
     }
 }

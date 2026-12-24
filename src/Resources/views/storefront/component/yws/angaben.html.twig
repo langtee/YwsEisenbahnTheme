@@ -31,8 +31,8 @@
     <h2>{{ titel|sw_sanitize }}</h2>
     <dl>
         {% for zeile in zeilen %}
-            <div><dt>{{ ('ywsTheme.article.' ~ zeile[0])|trans|sw_sanitize }}</dt><dd>{{ zeile[1] }}</dd></div>
+            <div{% if zeile[0] == 'detail' %} class="yws-lang"{% endif %}><dt>{{ ('ywsTheme.article.' ~ zeile[0])|trans|sw_sanitize }}</dt><dd>{{ zeile[1] }}</dd></div>
         {% endfor %}
     </dl>
 </div>
-<p class="yws-frage"><strong>{{ 'ywsTheme.article.question'|trans|sw_sanitize }}</strong> {{ 'ywsTheme.article.phone'|trans|sw_sanitize }}</p>
+<p class="yws-frage"><strong>{{ 'ywsTheme.article.question'|trans|sw_sanitize }}</strong> <a class="yws-telefon" href="tel:+49768125445">{{ 'ywsTheme.article.phone'|trans|sw_sanitize }} {{ 'ywsTheme.article.phoneNumber'|trans|sw_sanitize }}</a></p>

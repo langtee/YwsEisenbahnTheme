@@ -1,0 +1,22 @@
+{% sw_extends '@Storefront/storefront/block/cms-block-gallery-buybox.html.twig' %}
+
+{#
+    Die Beschreibung gehört am PC direkt unter das Foto, am Handy hinter den Kaufkasten.
+    Deshalb zieht ihr Element hierher; das CSS-Raster ordnet die drei Teile an.
+#}
+{% block block_gallery_buybox %}
+    {{ parent() }}
+
+    {% if page.product is defined %}
+        {% for ywsAbschnitt in page.cmsPage.sections %}
+            {% for ywsBlock in ywsAbschnitt.blocks %}
+                {% if ywsBlock.type == 'product-description-reviews' %}
+                    {% set element = ywsBlock.slots.getSlot('content') %}
+                    <div class="col-12 yws-beschreibung" data-cms-element-id="{{ element.id }}">
+                        {% sw_include '@Storefront/storefront/element/cms-element-' ~ element.type ~ '.html.twig' ignore missing %}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+    {% endif %}
+{% endblock %}

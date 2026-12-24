@@ -386,8 +386,12 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
     dl { margin: 0; }
     dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; border-top: 1px solid $yws-kartenrand; }
     dt { font-weight: 400; }
-    dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+    dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: break-word; min-width: 0; hyphens: auto; }
+    // langer Zustandstext: Überschrift darüber, Text linksbündig darunter
+    dl > div.yws-lang { display: block; }
+    dl > div.yws-lang dd { text-align: left; font-weight: 400; margin-top: 2px; }
 }
+.yws-telefon { white-space: nowrap; }
 .yws-frage { margin-top: 16px; }
 .is-ctl-product .gallery-slider-item img, .is-ctl-product .gallery-slider-thumbnails-item img { background: #fff; }
 @media (max-width: 767px) {
@@ -410,3 +414,54 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 .list-price-badge { background: $yws-bordeaux !important; color: $yws-creme !important; }
 .list-price-badge::before, .list-price-badge::after { border-color: transparent; }
 .product-detail-list-price-wrapper .list-price-price { font-size: 1.35rem; color: $yws-dunkel; }
+
+// Pfeil über den Vorschaubildern nicht in den Brotkrumenpfad ragen lassen
+@media (min-width: 768px) {
+    .is-ctl-product .gallery-slider-thumbnails-col:has(.gallery-slider-thumbnails-controls-prev) { padding-top: 30px; }
+    .product-detail-description-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+// Foto und Beschreibung links, Kaufkasten rechts
+.is-ctl-product .cms-block-gallery-buybox .row:has(> .yws-beschreibung) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'foto kauf' 'text kauf';
+    align-items: start;
+
+    > * { width: auto; max-width: none; min-width: 0; }
+    > .product-detail-media { grid-area: foto; }
+    > .product-detail-buy { grid-area: kauf; }
+    > .yws-beschreibung { grid-area: text; margin-top: 1.5rem; }
+}
+@media (max-width: 991px) {
+    .is-ctl-product .cms-block-gallery-buybox .row:has(> .yws-beschreibung) {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        grid-template-areas: 'foto' 'kauf' 'text';
+    }
+}
+.is-ctl-product .cms-block-product-description-reviews:not(:has(.product-detail-tabs)) { display: none; }
+
+// Beschreibungen mit eigener Schrift oder Größe einheitlich zeigen (nur Darstellung)
+.product-detail-description-text, .product-detail-tab-preview {
+    font-family: 'Vollkorn', Georgia, serif;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+
+    * { font-family: 'Vollkorn', Georgia, serif !important; font-size: inherit !important; line-height: inherit !important; }
+    h1, h2, h3, h4, h5, h6 { margin: 0 0 .75rem !important; }
+}
+
+// ---------- Reduziert ----------
+.product-detail-price.with-list-price, .product-price.with-list-price { color: $yws-bordeaux !important; }
+.product-detail-price-container:has(.product-detail-list-price-wrapper) {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: .75rem;
+
+    > * { margin-top: 0; margin-bottom: 0; }
+    .list-price-badge { align-self: center; position: static; margin: 0; }
+}
+.list-price-badge, .badge-discount { border-radius: 0 !important; }
