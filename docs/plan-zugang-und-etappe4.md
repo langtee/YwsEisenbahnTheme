@@ -73,3 +73,28 @@ nicht, auch keinen Platzhalter. Text später im Admin eintragen, je Sprache.
 2. Spur Z hat nur eine Zubehör-Kategorie. Vorschlag: keine Kachel.
 3. Die heutige Startseite listet alle Artikel mit Filtern. Der Entwurf hat das nicht.
    Vorschlag: entfällt.
+
+## Nachtrag 24.12.2026: Was liegt im öffentlichen Ordner der VM?
+
+Nur gelesen und gezählt; nichts eingerichtet. Stand der VM, nicht des Live-Servers.
+
+**Inhalt von `public/`:** Artikelfotos (`media/`, `thumbnail/`, zusammen rund 6,5 GB), gebaute Oberflächen
+(`theme/`, `bundles/`, darunter die Web-App /lager), `sitemap/`, leerer `_temp/`, `robots.txt`,
+`maintenance.html`, `sw-domain-hash.html`, eine Google-Bestätigungsdatei, `.htaccess`.
+Einzige PHP-Datei ist `index.php`. Keine PDF- oder Office-Dateien, keine Datenbankabzüge, keine Sicherungen,
+keine Env- oder Logdateien, keine Verknüpfungen nach außen. Die `.gz`-Dateien sind Sitemaps.
+
+**Rechnungen:** 3119 Belegdateien, alle als privat gespeichert, keine öffentlich. Sie liegen in `files/`,
+außerhalb von `public/`. Öffentliche Medien sind Artikel-, Theme- und Zahlartbilder (6 ohne Ordner,
+Inhalt nicht angesehen).
+
+**Über das Web geprüft:** Ordnerlisten, `/files/`, `/.env`, `/.env.local`, `/var/log/…`, `/.git/config`
+und Pfadtricks mit `..` liefern 403 oder 404.
+
+**Folgerung:** Allein über den öffentlichen Ordner kommt man weder an Rechnungen noch an Kundendaten.
+Belege holt man nur über den Shop selbst: Kundenkonto, Link zur Bestellung mit geheimem Code,
+`/store-api`, `/api`, Verwaltung. Genau diese Wege bleiben im Plan gesperrt (`/account`, `/store-api`,
+`/api`, `/admin`).
+
+**Nicht geprüft:** Der Live-Server (mStudio) kann weitere Dateien im öffentlichen Ordner haben;
+die VM ist nur eine Kopie. Das gehört vor dem Live-Gang dort einmal angesehen.
