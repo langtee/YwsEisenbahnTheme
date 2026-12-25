@@ -310,3 +310,34 @@ Leeren.
 Kopie danach gelöscht, die laufende VM blieb unverändert. Nicht geprobt: Schritt 0 (Hochladen),
 Schritte 6 und 9 (Verwaltung), Schritt 8 (Ansehen), die Umgebung von mStudio selbst (Befehle `php`,
 `mysqldump`, `unzip`, Rechte) und Produktbilder.
+
+## Update 1.0.2 (live seit 25.12.2026)
+
+Behebt: Sprachwahl am PC unsichtbar (`clip-path` an der oberen Leiste), Konto- und Warenkorb-Symbol bei
+Mauszeiger unsichtbar, „… Ergebnisse“ der Suchvorschläge hell auf Weiß. Geändert sind nur
+`base.scss` und die Versionsnummer.
+
+Skript `docs/live-gang/update102.sh` (liegt auf dem Server in `~/yws-livegang/1.0.2/`, Paket daneben).
+Auf der VM geprobt: sichern, einspielen, zurück; die anderen beiden Shops blieben unverändert.
+
+```bash
+MODUS=sichern bash ~/yws-livegang/1.0.2/update102.sh
+```
+
+```bash
+MODUS=einspielen bash ~/yws-livegang/1.0.2/update102.sh
+```
+
+**Rückweg auf 1.0.1** (nimmt die jüngste Sicherung `~/yws-livegang/update102-*`, live:
+`update102-20261225-103924`):
+
+```bash
+MODUS=zurueck bash ~/yws-livegang/1.0.2/update102.sh
+```
+
+Prüfen nach jeder Änderung am Theme (mit echtem Klick, Bilder ansehen):
+`node dev/menue-pruefung.mjs <Ordner>` und `node dev/live-sprache.mjs <Ordner>`, auf der VM ohne,
+live mit `YWS_LIVE=1`.
+
+Nie `clip-path` oder `overflow` an Elemente mit Aufklappmenü. Shopwares SCSS-Übersetzer versteht
+`border-image: … / / …` nicht, dafür `unquote('…')`.
