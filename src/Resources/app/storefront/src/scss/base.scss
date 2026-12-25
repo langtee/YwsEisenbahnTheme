@@ -41,8 +41,9 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 .header-main .top-bar {
     background: $yws-dunkel;
     // Streifen über die ganze Fensterbreite, ohne Seitwärts-Scrollen
-    box-shadow: 0 0 0 100vmax $yws-dunkel;
-    clip-path: inset(0 -100vmax);
+    // kein clip-path: das schneidet aufklappende Menüs (Sprachwahl) unsichtbar ab
+    // als fertiger Text: Shopwares SCSS-Übersetzer bricht an "/ /" ab
+    border-image: unquote('linear-gradient(#{$yws-dunkel}, #{$yws-dunkel}) fill 0 / / 0 100vmax');
     font-size: 1rem;
 
     .yws-leiste { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
@@ -73,7 +74,11 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
 
     &:hover, &:focus-visible, &[aria-expanded='true'] { color: $yws-knopfgelb; background: transparent; }
 }
-.header-actions-btn .icon { color: currentColor; }
+// Shopware färbt das Symbol bei Hover (also auch bei offenem Menü) bordeauxrot, das wäre hier unsichtbar
+.header-main .header-actions-btn,
+.header-minimal .header-actions-btn {
+    .icon, &:hover .icon, &:focus-visible .icon, &[aria-expanded='true'] .icon { color: currentColor; }
+}
 // Shopware schiebt das Symbol 6 px nach unten, dann liegt es auf dem Wort
 .header-actions-btn .icon > svg { top: 0; }
 .header-main .header-cart-badge {
@@ -119,6 +124,8 @@ h1, h2, h3, .h1, .h2, .h3, .product-price, .product-detail-price { font-family: 
     background: #fff6dc;
     border: 2px solid $yws-knopfgelb;
 }
+// Die Vorschläge stehen auf Weiß, erben aber sonst die helle Schrift des Kopfs
+.header-main .search-suggest { color: $yws-dunkel; }
 .header-search-input { border: 0; background: transparent; color: $yws-dunkel; min-width: 0; }
 .header-main .header-search-btn {
     background: $yws-knopfgelb;

@@ -65,6 +65,15 @@ export async function starte() {
     };
     return {
       s, js, ruhe, fehler, anfragen, kaputt,
+      // Anfragen an einen Rechnernamen lokal mit 302 auf eine andere Adresse beantworten
+      async umleiten(name, ziel) {
+        hoerer.push(m => {
+          if (m.sessionId !== sessionId || m.method !== 'Fetch.requestPaused') return;
+          const u = new URL(m.params.request.url);
+          s('Fetch.fulfillRequest', { requestId: m.params.requestId, responseCode: 302, responseHeaders: [{ name: 'Location', value: ziel + u.pathname + u.search }] }).catch(() => {});
+        });
+        await s('Fetch.enable', { patterns: [{ urlPattern: `*://${name}/*` }] });
+      },
       async gehe(url) { laufend = new Set(); const r = await s('Page.navigate', { url }); if (r.errorText) throw new Error(url + ': ' + r.errorText); zuletzt = Date.now(); await ruhe(); },
       async bild(datei, ganz = true) {
         const r = await s('Page.captureScreenshot', { format: 'png', captureBeyondViewport: ganz });
